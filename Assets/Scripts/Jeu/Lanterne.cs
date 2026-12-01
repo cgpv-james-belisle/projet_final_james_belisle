@@ -1,9 +1,7 @@
 using UnityEngine;
 
-public class BarrePatience : MonoBehaviour
+public class Lanterne : MonoBehaviour
 {
-    private float niveauPatience;
-    private float patienceMax;
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {

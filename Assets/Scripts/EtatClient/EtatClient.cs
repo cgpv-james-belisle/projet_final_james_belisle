@@ -1,6 +1,6 @@
 using UnityEngine;
 
-public class EtatClient : MonoBehaviour
+public class EtatClient
 {
     public virtual void OnEntrer(Client client)
     {

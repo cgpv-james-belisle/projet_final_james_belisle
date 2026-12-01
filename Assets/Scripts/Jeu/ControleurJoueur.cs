@@ -1,0 +1,83 @@
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+[RequireComponent(typeof(CharacterController))]
+public class ControleurJoueur : MonoBehaviour
+{
+    //Tous les extraits de code traitant du mouvement du joueur et de la caméra sont empruntés à ce tutoriel youtube: https://youtu.be/v_ncMFEoHTg?si=6MaxwKT96vmI9iP-
+    private Camera cameraJoueur;
+    private CharacterController controlleurJoueur;
+
+    [SerializeField]
+    private float sensibiliteCamera = 0.2f;
+
+    #region Mouvement et inputs
+    [SerializeField]
+    private float vitesseMarche = 4.0f; //3.5f est la vitesse de marche des clients
+
+    private float mouvementActuel = 0.0f;
+    private Vector3 directionMouvement = Vector3.zero; //Initialiser rapidement
+    private float angleCamera = 0.0f;
+    [SerializeField]
+    private float limitAngleCamera = 90.0f;
+
+    private InputAction inputMouvement;
+    private InputAction inputCamera;
+
+    #endregion
+
+    // Start is called once before the first execution of Update after the MonoBehaviour is created
+    void Start()
+    {
+        cameraJoueur = GetComponentInChildren<Camera>();
+        controlleurJoueur = GetComponent<CharacterController>();
+
+        inputMouvement = InputSystem.actions.FindAction("Move");
+        inputCamera = InputSystem.actions.FindAction("Look");
+        mouvementActuel = vitesseMarche;
+        VerouillerSouris();
+    }
+
+    private void VerouillerSouris()
+    {
+        Cursor.lockState = CursorLockMode.Locked;
+        Cursor.visible = false;
+    }
+    private void DeverouillerSouris()
+    {
+        Cursor.lockState = CursorLockMode.None;
+        Cursor.visible = true;
+    }
+    
+        
+
+    // Update is called once per frame
+    void Update()
+    {
+        Vector2 mouvement = inputMouvement.ReadValue<Vector2>();
+        Vector2 sourisDelta = Mouse.current.delta.ReadValue();
+        GestionMouvement(mouvement);
+        GestionSouris(sourisDelta);
+    }
+    private void GestionMouvement(Vector2 mouvement)
+    {
+        Vector3 avant = transform.forward;
+        Vector3 droite = transform.right;
+        float valeurBaseY = directionMouvement.y;
+
+        Vector2 vitesse = new Vector2(mouvement.y * mouvementActuel, mouvement.x * mouvementActuel);
+        directionMouvement = (avant * vitesse.x) + (droite * vitesse.y);
+        directionMouvement.y = valeurBaseY;
+
+        controlleurJoueur.Move(directionMouvement*Time.deltaTime);
+    }
+
+    private void GestionSouris(Vector2 sourisDelta)
+    {
+        angleCamera += -sourisDelta.y * sensibiliteCamera;
+        angleCamera = Mathf.Clamp(angleCamera, -limitAngleCamera, limitAngleCamera);
+
+        cameraJoueur.transform.localRotation = Quaternion.Euler(angleCamera,0,0);
+        transform.rotation *= Quaternion.Euler(0,sourisDelta.x * sensibiliteCamera,0);
+    }
+}

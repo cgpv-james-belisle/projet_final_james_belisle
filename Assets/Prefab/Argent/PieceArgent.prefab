@@ -72,6 +72,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: PieceArgent
       objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 162e73071fb9b74458e02649a1273dca, type: 3}
+      propertyPath: m_Layer
+      value: 9
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -85,6 +89,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 162e73071fb9b74458e02649a1273dca, type: 3}
       insertIndex: -1
       addedObject: {fileID: 2411733038895373004}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 162e73071fb9b74458e02649a1273dca, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 8873894979646035938}
   m_SourcePrefab: {fileID: 100100000, guid: 162e73071fb9b74458e02649a1273dca, type: 3}
 --- !u!1 &3439879412671527458 stripped
 GameObject:
@@ -125,7 +132,7 @@ MeshCollider:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 3439879412671527458}
-  m_Material: {fileID: 0}
+  m_Material: {fileID: 13400000, guid: 798ed36d8f3d52c4e9748166e320726e, type: 2}
   m_IncludeLayers:
     serializedVersion: 2
     m_Bits: 0
@@ -161,3 +168,16 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 0.39999998, y: 0.40000007, z: 0.019415809}
   m_Center: {x: 0, y: 0, z: -0.0025990095}
+--- !u!114 &8873894979646035938
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3439879412671527458}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c1dde5d8600b4d8418284d3726d66e2b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Monnaie
+  donneesPiece: {fileID: 11400000, guid: 0a1095cb9fab1b1448a3677a63b01a90, type: 2}
