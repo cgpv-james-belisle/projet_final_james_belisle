@@ -16,6 +16,6 @@ MonoBehaviour:
   synonymes:
   - Dessert
   - Tourte
-  prixOr: 3
-  prixArgent: 1
-  prixBronze: 1
+  prixOr: 1
+  prixArgent: 3
+  prixBronze: 2

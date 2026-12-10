@@ -17,5 +17,5 @@ MonoBehaviour:
   - Porc
   - "Viande empal\xE9e"
   prixOr: 1
-  prixArgent: 1
-  prixBronze: 0
+  prixArgent: 2
+  prixBronze: 5

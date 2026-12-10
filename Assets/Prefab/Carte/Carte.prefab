@@ -10589,6 +10589,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 8113630128733653969}
     m_Modifications:
+    - target: {fileID: 1531258126193167533, guid: e5e0cb021a890f847ae5d5a159228b20, type: 3}
+      propertyPath: OutputAudioMixerGroup
+      value: 
+      objectReference: {fileID: -4730051644554498294, guid: 96a81e07add7ad14a95cfba67542c3e9, type: 2}
     - target: {fileID: 1876144884482129864, guid: e5e0cb021a890f847ae5d5a159228b20, type: 3}
       propertyPath: m_LocalRotation.w
       value: 1

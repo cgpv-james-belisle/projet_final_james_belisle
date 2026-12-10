@@ -16,6 +16,6 @@ MonoBehaviour:
   synonymes:
   - Truite
   - Saumon
-  prixOr: 0
+  prixOr: 1
   prixArgent: 2
   prixBronze: 3

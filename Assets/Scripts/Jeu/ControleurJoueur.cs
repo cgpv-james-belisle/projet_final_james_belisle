@@ -25,28 +25,55 @@ public class ControleurJoueur : MonoBehaviour
     private InputAction inputCamera;
 
     #endregion
+    /// <summary>
+    /// Détermine si le modèle du joueur tourne avec la souris ou non
+    /// </summary>
+    private bool rotationJoueur; 
+
+    /// <summary>
+    /// Singleton de la classe, puisqu'elle n'est utilisée qu'une seule fois
+    /// </summary>
+    public static ControleurJoueur Instance {  get; private set; }
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
+        //Seul la caméra a ce composant, donc aucun problème pour utiliser cette ligne
         cameraJoueur = GetComponentInChildren<Camera>();
         controlleurJoueur = GetComponent<CharacterController>();
-
+        //J'utilise les actions de base du playerinput d'unity pour ce script
         inputMouvement = InputSystem.actions.FindAction("Move");
         inputCamera = InputSystem.actions.FindAction("Look");
         mouvementActuel = vitesseMarche;
         VerouillerSouris();
-    }
 
-    private void VerouillerSouris()
-    {
-        Cursor.lockState = CursorLockMode.Locked;
-        Cursor.visible = false;
+        //Événement pour verouiller la souris ou non
+        BoutonFermeture.fermetureUI += VerouillerSouris;
+        InterfaceJeu.ouvertureUI += DeverouillerSouris;
     }
-    private void DeverouillerSouris()
+    /// <summary>
+    /// Méthode qui permet la vue à la première personne avec contrôle de caméra
+    /// </summary>
+    public void VerouillerSouris()
     {
-        Cursor.lockState = CursorLockMode.None;
-        Cursor.visible = true;
+        //Vérification au cas où assigner le curseur à locked deux fois d'affilée cause des problèmes
+        if (Cursor.lockState == CursorLockMode.None)
+        {
+            Cursor.lockState = CursorLockMode.Locked;
+            Cursor.visible = false;
+            rotationJoueur = true;
+        }
+    }
+    /// <summary>
+    /// Méthode qui permet l'interaction avec l'interface
+    /// </summary>
+    public void DeverouillerSouris()
+    {
+        if (Cursor.lockState == CursorLockMode.Locked){
+            Cursor.lockState = CursorLockMode.None;
+            Cursor.visible = true;
+            rotationJoueur = false;
+        }
     }
     
         
@@ -74,10 +101,20 @@ public class ControleurJoueur : MonoBehaviour
 
     private void GestionSouris(Vector2 sourisDelta)
     {
-        angleCamera += -sourisDelta.y * sensibiliteCamera;
-        angleCamera = Mathf.Clamp(angleCamera, -limitAngleCamera, limitAngleCamera);
+        //Petit détail pour la qualité de vie selon moi: le mouvement de la caméra suit pas la souris en mode libre.
+        if (rotationJoueur)
+        {
+            angleCamera += -sourisDelta.y * sensibiliteCamera;
+            angleCamera = Mathf.Clamp(angleCamera, -limitAngleCamera, limitAngleCamera);
 
-        cameraJoueur.transform.localRotation = Quaternion.Euler(angleCamera,0,0);
-        transform.rotation *= Quaternion.Euler(0,sourisDelta.x * sensibiliteCamera,0);
+            cameraJoueur.transform.localRotation = Quaternion.Euler(angleCamera, 0, 0);
+            transform.rotation *= Quaternion.Euler(0, sourisDelta.x * sensibiliteCamera, 0);
+        }
+        
+    }
+    private void OnDestroy()
+    {
+        BoutonFermeture.fermetureUI -= VerouillerSouris;
+        InterfaceJeu.ouvertureUI -= DeverouillerSouris;
     }
 }

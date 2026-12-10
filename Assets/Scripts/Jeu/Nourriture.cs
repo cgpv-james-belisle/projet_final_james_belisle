@@ -36,6 +36,11 @@ public class Nourriture : MonoBehaviour
         return prix;
     }
 
+    public Plat GetPlat()
+    {
+        return infosPlat;
+    }
+
     // Update is called once per frame
     void Update()
     {

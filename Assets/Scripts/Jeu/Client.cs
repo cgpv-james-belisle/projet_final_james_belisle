@@ -1,40 +1,37 @@
+using System.Collections;
 using UnityEngine;
 using UnityEngine.AI;
 
-[RequireComponent (typeof(NavMeshAgent), typeof(Rigidbody))]
 public class Client : MonoBehaviour
 {
     #region Composants et variables d'état
-    private NavMeshAgent agent;
-    private bool place = false;
 
     public Animator AnimateurModele{get;private set;}
     public NavMeshAgent Agent{ get; private set; }
     #endregion
 
     #region accesseurs et variables serialized
-    public Rigidbody RigidBody {  get; private set; }
     /// <summary>
     /// ScriptableObject contenant le plat que le client commandera
     /// </summary>
     public Plat platChoisi { get; private set; }
 
     [SerializeField, Tooltip("Le canva du client qui contient la bulle de dialogue et la barre de patience")]
-    private GameObject UIClient;
+    private InterfaceClient UIClient;
 
     /// <summary>
     /// Patience maximale (-1 patience par seconde) du client.
     /// </summary>
-    [SerializeField]
-    private float patienceMax;
-    
+    [field:SerializeField]
+    public int PatienceMax { get; private set; }
+    public int PatienceActuelle { get; private set; }
+
     [SerializeField]
     private string[] formulesCommande;
     #endregion
     #region machine à états et variables modifiées dans le code
     private string appelationPlat;
-    public float PatienceActuelle {get;private set;}
-    private bool commandeChoisie;
+    private bool commandeFaite;
     private string texteCommande;
 
     //Code d'état client fortement inspiré des notes de cours d'Alexandre Ouellet: https://cours-alexandre-ouellet.github.io/jeux-3d/programmer/machine-etats/#lier-la-machine-a-la-boucle-de-jeu
@@ -46,32 +43,17 @@ public class Client : MonoBehaviour
 
     private void Start()
     {
-        RigidBody = GetComponent<Rigidbody>();
-        Agent = GetComponent<NavMeshAgent>();
-        AnimateurModele.SetInteger("Patience", 20);
-        etatPrecedent = null;
-        //Puisque l'agent se fait assigner une position dans la file, il commence en déplacement.
-        etatSuivant = new EtatDeplacement();
+        AnimateurModele.SetInteger("Patience", PatienceMax);
+        
+        
     }
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Awake()
     {
-        agent = GetComponent<NavMeshAgent>();
-        //Deuxième vérification
-        if (!agent.isOnNavMesh)
-        {
-            //Section de code suggéré par ChatGPT pour solutionner le problème de navmesh agent qui ne détecte pas le plancher.
-            //Provient d'une conversation avec chatGPT du 23 Novembre 2026
-            NavMesh.SamplePosition(
-            transform.position,
-            out NavMeshHit hit,
-            5f,
-            agent.areaMask
-            );
-
-            agent.Warp(hit.position);
-        }
-        commandeChoisie = false;
+        Agent = transform.Find("Agent").GetComponent<NavMeshAgent>();
+        if (Agent == null)
+            Debug.Log("Agent pas trouvé");
+        Agent.updatePosition = true;
         //Puisque le modèle a besoin d'avoir l'animateur, on obtient l'animateur de l'enfant
         if (transform.Find("Monster09") != null) //Monster09 est le nom du modèle que je vais animer.
         {
@@ -82,11 +64,15 @@ public class Client : MonoBehaviour
         {
             Debug.LogError($"L'enfant de {gameObject.name} doit avoir un animateur.");
         }
+
+        etatPrecedent = null;
+        //Puisque l'agent se fait assigner une position dans la file, il commence en déplacement.
+        etatSuivant = new EtatDeplacement();
+        commandeFaite = false;
     }
     public void ChoisirCommande(Plat plat)
     {
         platChoisi = plat;
-        commandeChoisie = true;
         PreparerTexteCommande();
     }
     private void PreparerTexteCommande()
@@ -100,7 +86,6 @@ public class Client : MonoBehaviour
             appelationPlat = platChoisi.nom.ToLower();
         }
         texteCommande = $"{formulesCommande[0]} {appelationPlat}";
-        Debug.Log(texteCommande);
     }
     /// <summary>
     /// Méthode qui permet au client de se diriger vers la sortie du restaurant
@@ -114,26 +99,101 @@ public class Client : MonoBehaviour
             ControleurJeu.Instance.ClientServi(PatienceActuelle);
         } else
         {
-            ControleurJeu.Instance.ClientPerdu(patienceMax);
-        }
+            ControleurJeu.Instance.ClientPerdu(PatienceMax);
+            StopCoroutine(CoroutineDrainPatience());
+            DesactiverUI();
 
+        }
+    }
+
+    public Plat GetPlatChoisi()
+    {
+        return platChoisi;
     }
     private void ActiverPatience()
     {
-        PatienceActuelle = patienceMax;
+        PatienceActuelle = PatienceMax;
+        UIClient.ActiverPatience(PatienceMax);
+        StartCoroutine(CoroutineDrainPatience());
+    }
+    private void DesactiverUI()
+    {
+        UIClient.CacherDialogue();
+        UIClient.DesactiverPatience();
+    }
+    /// <summary>
+    /// Coroutine un peu plus complexe qui sert à réduire la patience et faire réagir l'animator ainsi que la barre de patience.
+    /// </summary>
+    /// <returns>Ruen du tout</returns>
+    private IEnumerator CoroutineDrainPatience()
+    {
+        while (PatienceActuelle >0)
+        {
+            PatienceActuelle--;
+            UIClient.MettreAJourBarre(PatienceActuelle);
+            yield return new WaitForSeconds(1.0f);
+            //Permet de mettre à jour l'animation d'attente au besoin
+            AnimateurModele.SetInteger("Patience", PatienceActuelle);
+        }
+        //Une fois que la patience est à zéro, on le fait quitter
+        etatSuivant = new EtatQuitter();
+        ControleurJeu.Instance.ClientPerdu(PatienceMax);
 
     }
-    private void Commander()
+    public void Commander()
     {
-
+        ActiverPatience();
+        UIClient.AfficherDialogue(texteCommande);
+        SpawnPieces.Instance.CalculerPieces(platChoisi);
     }
     public Vector3 GetDestination()
     {
-        return agent.destination;
+        return Agent.destination;
     }
     public void ChangerDestination(Vector3 positionDeplacement)
     {
-        agent.SetDestination(positionDeplacement);
+        bool reussi = Agent.SetDestination(positionDeplacement);
+        if (!reussi)
+        {
+            //Si ça marche pas, on attends une seconde avant de lui redemander
+            StartCoroutine(CoroutineDelaiChangementDestination(positionDeplacement));
+        }
+    }
+    /// <summary>
+    /// Coroutine très basique qui ne sert qu'à contourner un bug avec le navmesh.
+    /// </summary>
+    /// <param name="destination">Destination que l'on souhaite assigner à l'agent</param>
+    /// <returns>Rien du tout</returns>
+    private IEnumerator CoroutineDelaiChangementDestination(Vector3 destination)
+    {
+        bool reussi = false;
+        //On essaie de set la destination jusqu'à ce que ça marche
+        while (!reussi)
+        {
+            Debug.Log("Test du cooldown de spawn");
+            //Debug 1
+            if (!Agent.isActiveAndEnabled)
+            {
+                Debug.Log("Agent pas actif");
+            }
+            //Si l'agent n'est pas considéré sur une surface, on le mets sur une surface
+            if (
+                NavMesh.SamplePosition(
+                transform.position,
+                out NavMeshHit emplacementNavMesh,
+                10f, //Distance maximale 
+                NavMesh.AllAreas)
+                ) {
+                Debug.Log("Problème avec la position sur la surface");
+                transform.position = emplacementNavMesh.position;
+            }
+
+            yield return new WaitForSeconds(0.5f);
+            //Si ça marche pas, on attends une seconde avant de lui redemander
+            Agent.SetDestination(destination);
+        }
+        yield return new WaitForSeconds(1.0f);
+        Agent.SetDestination(destination);
     }
 
     public void ReceptionCommande(Plat platRecu)
@@ -146,14 +206,37 @@ public class Client : MonoBehaviour
             QuitterRestaurant(false);
         }
     }
+    /// <summary>
+    /// Fonction qui détermine quand le client peut commencer sa commande
+    /// </summary>
+    private void VerifierQuandCommander()
+    {
+        if (!Agent.hasPath || Agent.pathPending) //S'assurer que ce script ne se lance pas au début de partie
+            return;
+
+        //On peut vérifier si ce client se trouve à la position de commande ainsi
+        if (FileAttente.Instance.GetPremierClientCommande() == this)
+        {
+            //Si le client est presque ou déjà rendu au lieu de commande
+            if (Agent.remainingDistance <= 0.5f)
+            {
+                //Alors on commande
+                Commander();
+                //Et on s'assure de ne pas relancer cette fonction.
+                commandeFaite = true;
+            }
+        }
+    }
     // Update is called once per frame
     void Update()
     {
-        if (agent.isPathStale)
+        if (Agent.isPathStale)
         {
             Debug.Log("Bloqué");
         }
-
+        //S'assurer de pas lancer la fonction si la commande est déjà faite
+        if (!commandeFaite)
+            VerifierQuandCommander();
         //Section de code empruntée aux notes de cours d'Alexandre Ouellet sur les machine à état (https://cours-alexandre-ouellet.github.io/jeux-3d/programmer/machine-etats/#lier-la-machine-a-la-boucle-de-jeu)
         if (etatPrecedent != etatSuivant)
         {
@@ -161,7 +244,7 @@ public class Client : MonoBehaviour
         }
         // On n'a plus besoin de cette valeur, on fait donc la mise à jour
         etatPrecedent = etatSuivant;
-        etatSuivant =   etatSuivant.OnExecuter(this);      // Met à jour le prochain état à exécuter. 
+        etatSuivant = etatSuivant.OnExecuter(this);      // Met à jour le prochain état à exécuter. 
                                                             // À partir de ce point, l'état de la frame est accessible dans etatPrecedent (voir ligne au-dessus).
 
         if (etatPrecedent != etatSuivant)

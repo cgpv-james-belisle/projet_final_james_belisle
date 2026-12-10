@@ -16,6 +16,6 @@ MonoBehaviour:
   synonymes:
   - "G\xE2teaux de riz"
   - Mochi
-  prixOr: 0
+  prixOr: 1
   prixArgent: 2
-  prixBronze: 1
+  prixBronze: 2

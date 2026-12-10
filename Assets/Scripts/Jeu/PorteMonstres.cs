@@ -31,6 +31,7 @@ public class PorteMonstres : MonoBehaviour
     {
         //Initialiser le dictionnaire
         clientsDestinations = new Dictionary<Client, Vector3>();
+        //À noter que j'ai fait deux animateurs pour la porte selon la scène (la réaction avec la caméra n'était pas compatible avec la réaction de la porte face aux clients)
         animator = GetComponent<Animator>();
         audioSource = GetComponent<AudioSource>();
         porteObstacle = GetComponentInChildren<NavMeshObstacle>();
@@ -62,6 +63,7 @@ public class PorteMonstres : MonoBehaviour
             {
                 if (!ClientsDansPorte())
                 {
+                    
                     //Ceci m'a aidé à résoudre le problème de cheminement de l'agent! https://docs.unity3d.com/6000.1/Documentation/ScriptReference/AI.NavMeshObstacle.html
                     porteObstacle.enabled = false;
                     animator.SetBool("Ouverte", true);
@@ -69,8 +71,6 @@ public class PorteMonstres : MonoBehaviour
                     audioSource.Play();
                 }
                 ClientEntre(client);
-                
-                client.ChangerDestination(positionEntrer.transform.position);
             }
             
             
@@ -83,15 +83,6 @@ public class PorteMonstres : MonoBehaviour
         {
             if (clientsDestinations.ContainsKey(client))
             {
-                if (clientsDestinations.TryGetValue(client, out Vector3 destination))
-                {
-                    client.ChangerDestination(destination);
-                }
-                else
-                {
-                    Debug.Log("Erreur dans la recherche de la destination du client dans le registre");
-                    client.ChangerDestination(Vector3.zero);
-                }
                 ClientSorti(client);
                 if (!ClientsDansPorte())
                 {
