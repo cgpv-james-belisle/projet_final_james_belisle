@@ -11,12 +11,14 @@ public class SpawnPieces : MonoBehaviour
 
     private bool convertir;
 
+    private AudioSource audioSource;
+
     //Oui le singleton est nécessaire puisque lier les clients au spawner de pièces va être dérangeant
     public static SpawnPieces Instance{ get; private set; }
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
-        
+        audioSource= GetComponent<AudioSource>();
     }
     private void Awake()
     {
@@ -144,19 +146,18 @@ public class SpawnPieces : MonoBehaviour
         Instantiate(pieceChoisie,
             transform.position,
             anglesRandom, this.transform);
+        audioSource.Play();
     }
+    /// <summary>
+    /// Méthode qui fait disparaître les pièces des clients une fois l'achat effectué.
+    /// </summary>
     public void AchatFini()
     {
         //Source pour cette méthode pour supprimer toutes les pièces une fois la transaction faite: https://discussions.unity.com/t/destroy-all-children-of-object/92016
-        foreach (Transform pieceEnfant in transform)
+        foreach (Transform pieceEnfant in this.transform)
         {
-            Destroy(pieceEnfant);
+            Destroy(pieceEnfant.gameObject);
         }
-        if (transform.childCount != 0)
-        {
-            Debug.Log("Problème avec le despawn de pièces");
-        }
-        ControleurJeu.Instance.ReinitialiserPieces();
     }
 
     public void Transaction(Piece typePieceAConvertir, Piece typePieceConvertie, int nbrMonnaieConvertir, int nbrMonnaieConvertie)
@@ -175,6 +176,7 @@ public class SpawnPieces : MonoBehaviour
                 }
             }
         }
+        
         //Trouver quel gameobject faire spawn
         Monnaie pieceConvertie;
         if (PieceOr.GetValeurOr() == typePieceConvertie.valeurOr)

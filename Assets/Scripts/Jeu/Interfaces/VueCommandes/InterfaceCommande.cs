@@ -7,13 +7,23 @@ public class InterfaceCommande : MonoBehaviour
     [SerializeField]
     private TMPro.TextMeshProUGUI texteResultat;
 
-    public static Action fermerUI;
+    [SerializeField, Tooltip("UI de réception qui se ferme si celui ci est ouvert")]
+    private GameObject uiReception;
+
+    [SerializeField, Tooltip("L'objet qui s'occupe de contenir les données de plats achetés en tout temps")]
+    private DonneesReception donnees;
 
     
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
         SectionRepas.achat += AcheterPlat;
+    }
+
+    private void OnEnable()
+    {
+        uiReception.SetActive(false);
+        ControleurJoueur.Instance.DeverouillerSouris();
     }
 
 
@@ -41,11 +51,13 @@ public class InterfaceCommande : MonoBehaviour
             texteResultat.text = "Échec";
         }
         ControleurJeu.Instance.ReinitialiserPieces();
+        SpawnPieces.Instance.AchatFini();
+        donnees.AjouterRepas(plat);
     }
 
     private void OnDisable()
     {
-        fermerUI?.Invoke();
+        ControleurJoueur.Instance.VerouillerSouris();
     }
     // Update is called once per frame
     void Update()

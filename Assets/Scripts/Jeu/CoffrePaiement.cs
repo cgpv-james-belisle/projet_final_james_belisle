@@ -21,9 +21,10 @@ public class CoffrePaiement : MonoBehaviour
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
+        
         //Source pour simplifier la sélection de layers: https://docs.unity3d.com/2020.1/Documentation/ScriptReference/LayerMask.GetMask.html
         layerJoueur = LayerMask.GetMask("Joueur");
-        InterfaceCommande.fermerUI += FermerInterfaceCommande;
+        affiche = false;
     }
     /// <summary>
     /// Méthode qui permet d'afficher l'interface de commande
@@ -37,17 +38,14 @@ public class CoffrePaiement : MonoBehaviour
             affiche = true;
         }
     }
-    /// <summary>
-    /// Méthode qui permet de fermer l'interface de commande
-    /// Lancée par l'événement provenant de InterfaceCommande lorsque le gameobject se désactive
-    /// </summary>
-    private void FermerInterfaceCommande()
+
+    private void CacherInterfaceCommande()
     {
-        affiche = false;
+        interfaceJeu.CacherCommande();
     }
     private void OnDestroy()
     {
-        InterfaceCommande.fermerUI -= FermerInterfaceCommande;
+
     }
 
     // Update is called once per frame
@@ -61,7 +59,15 @@ public class CoffrePaiement : MonoBehaviour
             transform.rotation,
             distanceDetection, layerJoueur, interaction))
         {
-            AfficherInterfaceCommande();
+            if (!affiche)
+                AfficherInterfaceCommande();
+        } else  {
+            if (affiche)
+            {
+                CacherInterfaceCommande();
+                affiche = false;
+            }
         }
+       
     }
 }

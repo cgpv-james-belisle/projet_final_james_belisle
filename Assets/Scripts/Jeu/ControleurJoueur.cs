@@ -24,7 +24,15 @@ public class ControleurJoueur : MonoBehaviour
     private InputAction inputMouvement;
     private InputAction inputCamera;
 
+    [SerializeField]
+    private GameObject interfaceOptions;
+
+    [SerializeField]
+    private PlayerInput playerInput;
+
     #endregion
+
+    private bool afficherOptions;
     /// <summary>
     /// Détermine si le modèle du joueur tourne avec la souris ou non
     /// </summary>
@@ -35,9 +43,21 @@ public class ControleurJoueur : MonoBehaviour
     /// </summary>
     public static ControleurJoueur Instance {  get; private set; }
 
+    private void Awake()
+    {
+        if (Instance == null)
+        {
+            Instance = this;
+        }
+        else
+        {
+            Destroy(gameObject);
+        }
+    }
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
+        afficherOptions = false;
         //Seul la caméra a ce composant, donc aucun problème pour utiliser cette ligne
         cameraJoueur = GetComponentInChildren<Camera>();
         controlleurJoueur = GetComponent<CharacterController>();
@@ -47,9 +67,8 @@ public class ControleurJoueur : MonoBehaviour
         mouvementActuel = vitesseMarche;
         VerouillerSouris();
 
-        //Événement pour verouiller la souris ou non
-        BoutonFermeture.fermetureUI += VerouillerSouris;
-        InterfaceJeu.ouvertureUI += DeverouillerSouris;
+        InputAction actionOptions = playerInput.actions.FindAction("Player/Options");
+        actionOptions.performed += AfficherOptions;
     }
     /// <summary>
     /// Méthode qui permet la vue à la première personne avec contrôle de caméra
@@ -74,6 +93,23 @@ public class ControleurJoueur : MonoBehaviour
             Cursor.visible = true;
             rotationJoueur = false;
         }
+    }
+
+    private void AfficherOptions(InputAction.CallbackContext contexte)
+    {
+        //Pour faire un toggle
+        afficherOptions = !afficherOptions;
+        if (afficherOptions == true){
+            ControleurJeu.Instance.PauserJeu();
+            DeverouillerSouris();
+            interfaceOptions.SetActive(true);
+        } else
+        {
+            ControleurJeu.Instance.ContinuerJeu();
+            VerouillerSouris();
+            interfaceOptions.SetActive(false);
+        }
+
     }
     
         
@@ -115,6 +151,5 @@ public class ControleurJoueur : MonoBehaviour
     private void OnDestroy()
     {
         BoutonFermeture.fermetureUI -= VerouillerSouris;
-        InterfaceJeu.ouvertureUI -= DeverouillerSouris;
     }
 }

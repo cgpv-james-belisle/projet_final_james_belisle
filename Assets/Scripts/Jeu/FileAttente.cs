@@ -101,7 +101,7 @@ public class FileAttente : MonoBehaviour
         }
             Debug.Log("Script a essayé de faire quitter un client qui n'est pas dans la file(Reception).");
     }
-    private void AvancerFileCommande()
+    public void AvancerFileCommande()
     {
         Client clientTransfert;
         if (clientsFileCommande[0] == null)
@@ -115,6 +115,7 @@ public class FileAttente : MonoBehaviour
                     clientTransfert = clientsFileCommande[i];
                     clientsFileCommande[i - 1] = clientTransfert;
                     clientTransfert.ChangerDestination(positionsFileCommande[i-1].transform.position);
+                    clientsFileCommande[i] = null;
                     clientTransfert = null;
                 }
             }
@@ -124,7 +125,7 @@ public class FileAttente : MonoBehaviour
             Debug.Log("[COMMANDE] File pleine, ne peut avancer.");
         }
     }
-    private void AvancerFileReception()
+    public void AvancerFileReception()
     {
         Client clientTransfert;
 

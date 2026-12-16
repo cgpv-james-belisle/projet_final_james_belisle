@@ -1,7 +1,9 @@
 using System;
 using System.Diagnostics.CodeAnalysis;
 using UnityEngine;
-
+/// <summary>
+/// Variante du script FermetureMenu, puisque je n'ai pas trouvé comment rendre un paramètre nullable sans causer d'erreurs
+/// </summary>
 public class BoutonFermeture : MonoBehaviour
 {
 
@@ -19,11 +21,8 @@ public class BoutonFermeture : MonoBehaviour
     /// </summary>
     public void SurClic()
     {
-        Debug.Log("Fermeture?");
         fermetureUI?.Invoke();
-        //Si l'interface toggle n'est pas nulle, on l'active. Sinon, rien.
         interfaceLiee.SetActive(false);
-        
     }
 
     // Update is called once per frame

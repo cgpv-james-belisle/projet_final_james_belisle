@@ -50,7 +50,7 @@ public class Client : MonoBehaviour
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Awake()
     {
-        Agent = transform.Find("Agent").GetComponent<NavMeshAgent>();
+        Agent = transform.GetComponent<NavMeshAgent>();
         if (Agent == null)
             Debug.Log("Agent pas trouvé");
         Agent.updatePosition = true;
@@ -102,7 +102,13 @@ public class Client : MonoBehaviour
             ControleurJeu.Instance.ClientPerdu(PatienceMax);
             StopCoroutine(CoroutineDrainPatience());
             DesactiverUI();
+            //S'il s'impatiente alors qu'il est en mode commande, alors on s'assure qu'il fasse avancer la file derriere lui
+            if (FileAttente.Instance.GetPremierClientCommande() == this)
+            {
+                FileAttente.Instance.AvancerFileCommande();
+                ControleurJeu.Instance.ReinitialiserPieces();
 
+            }
         }
     }
 
@@ -200,7 +206,7 @@ public class Client : MonoBehaviour
     {
         if (platRecu == platChoisi)
         {
-
+            QuitterRestaurant(true);
         } else
         {
             QuitterRestaurant(false);

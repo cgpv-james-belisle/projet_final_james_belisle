@@ -3,10 +3,13 @@ using UnityEngine;
 public class DonneesReception : MonoBehaviour
 {
     private Nourriture[] stockNourriture;
+
+    private InterfaceReception enfant;
     // Start is called once before the first execution of Update after the MonoBehaviour is created
-    void Start()
+    void Awake()
     {
         stockNourriture = new Nourriture[3];
+        enfant = GetComponentInChildren<InterfaceReception>();
     }
 
     public bool AjouterRepas(Nourriture repas)
@@ -22,7 +25,7 @@ public class DonneesReception : MonoBehaviour
         return false;
     }
 
-    public Nourriture[] tabNourriture()
+    public Nourriture[] GetTabNourriture()
     {
         return stockNourriture;
     }

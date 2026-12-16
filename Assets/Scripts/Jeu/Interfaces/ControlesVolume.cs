@@ -24,7 +24,6 @@ public class ControlesVolume : MonoBehaviour
     [SerializeField]
     private float maxVolumeDecibel = 20.0f;
 
-    private float valeurVolumeBase;
 
     [SerializeField]
     private float valeurMinSlider = 0f;
@@ -35,28 +34,25 @@ public class ControlesVolume : MonoBehaviour
     [SerializeField]
     AudioMixer audioMixer;
 
+    private float valeurBaseMusique;
+    private float valeurBaseEffets;
+
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
-        valeurVolumeBase = (valeurMaxSlider + valeurMinSlider) / 2;
-        sliderEffets.value = valeurVolumeBase;
-        sliderMusique.value = valeurVolumeBase;
-        //Mettre le volume au milieux
-        audioMixer.SetFloat("VolumeMusique", (maxVolumeDecibel + minVolumeDecibel) / 2);
-        audioMixer.SetFloat("VolumeEffets", (maxVolumeDecibel + minVolumeDecibel) / 2);
-
-        //Restreindre les valeurs du slider
+        //Restreindre les valeurs des sliders
         sliderEffets.minValue = valeurMinSlider;
         sliderEffets.maxValue = valeurMaxSlider;
-        sliderEffets.value = valeurVolumeBase;
 
 
         sliderMusique.minValue = valeurMinSlider;
         sliderMusique.maxValue = valeurMaxSlider;
-        //Modifier la musique pour que tout marche
-        ModificationSliderMusique(valeurVolumeBase);
-        ModificationSliderEffets(valeurVolumeBase);
-        sliderMusique.value = valeurVolumeBase;
+
+        //Pour éviter les problèmes  où ouvrir l'interface augmente le son
+        audioMixer.GetFloat("VolumeEffets", out valeurBaseEffets);
+        audioMixer.GetFloat("VolumeMusique", out valeurBaseMusique);
+        sliderMusique.value = valeurBaseMusique;
+        sliderEffets.value = valeurBaseEffets;
     }
 
     public void ModificationSliderMusique(float valeur)

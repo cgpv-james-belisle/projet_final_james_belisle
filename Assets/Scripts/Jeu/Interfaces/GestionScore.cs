@@ -6,7 +6,7 @@ public class GestionScore : MonoBehaviour
     [SerializeField]
     private GameObject[] etoilesScore;
 
-    private int nbrEtoiles;
+    public int NbrEtoiles { get; private set; }
 
     [SerializeField]
     private TMPro.TextMeshProUGUI texteScore;
@@ -19,19 +19,19 @@ public class GestionScore : MonoBehaviour
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
-        nbrEtoiles = etoilesScore.Length;
+        NbrEtoiles = etoilesScore.Length;
         texteScore.text = $"Score : {ControleurJeu.Instance.Score}";
     }
 
     public void PerdreEtoile()
     {
         //À tester
-        nbrEtoiles--;
-        if (nbrEtoiles == 0)
+        NbrEtoiles--;
+        if (NbrEtoiles == 0)
         {
             partiePerdue?.Invoke();
         }
-        etoilesScore[nbrEtoiles].SetActive(false);
+        etoilesScore[NbrEtoiles].SetActive(false);
         
     }
     public void MettreAJourScore()

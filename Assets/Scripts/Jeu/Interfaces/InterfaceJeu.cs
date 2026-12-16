@@ -9,18 +9,21 @@ public class InterfaceJeu : MonoBehaviour
     [SerializeField]
     private GameObject interfaceCommande;
 
-    //Événement pour que le contrôleur du joueur déverouille la souris
-    public static Action ouvertureUI;
+    [SerializeField]
+    private GameObject interfaceOptions;
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
         interfaceFinJeu.SetActive(false);
+        interfaceOptions.SetActive(false);
+        interfaceCommande.SetActive(false);
+        //Pour ajouter sa contribution à la partie perdue
         GestionScore.partiePerdue += FinirJeu;
     }
     private void FinirJeu()
     {
         //Pauser le jeu
-        Time.timeScale = 0.0f;
+        ControleurJeu.Instance.PauserJeu();
         interfaceFinJeu.SetActive(true);
         ControleurJoueur.Instance.DeverouillerSouris();
     }
@@ -30,13 +33,19 @@ public class InterfaceJeu : MonoBehaviour
         if (!interfaceCommande.activeSelf)
         {
             interfaceCommande.SetActive(true);
-            ouvertureUI?.Invoke();
+        }
+    }
+    public void CacherCommande()
+    {
+        if (interfaceCommande.activeSelf)
+        {
+            interfaceCommande.SetActive(false);
         }
     }
 
-    private void AfficherReception()
+    public void AfficherOptions()
     {
-        ouvertureUI?.Invoke();
+        interfaceOptions.SetActive(true);
     }
 
     private void OnDestroy()
