@@ -58,6 +58,7 @@ public class ControleurJoueur : MonoBehaviour
     void Start()
     {
         afficherOptions = false;
+        rotationJoueur = true;
         //Seul la caméra a ce composant, donc aucun problème pour utiliser cette ligne
         cameraJoueur = GetComponentInChildren<Camera>();
         controlleurJoueur = GetComponent<CharacterController>();
@@ -150,6 +151,6 @@ public class ControleurJoueur : MonoBehaviour
     }
     private void OnDestroy()
     {
-        BoutonFermeture.fermetureUI -= VerouillerSouris;
+
     }
 }

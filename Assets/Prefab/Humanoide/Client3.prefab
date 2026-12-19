@@ -354,7 +354,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Client
   UIClient: {fileID: 4730467974732438264}
-  <PatienceMax>k__BackingField: 30
+  <PatienceMax>k__BackingField: 45
   formulesCommande:
   - 'Zappidi zop zlorp '
   - 'Zirlp lorp '

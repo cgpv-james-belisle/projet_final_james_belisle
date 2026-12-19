@@ -70,10 +70,10 @@ public class SpawnClients : MonoBehaviour
         //Script fortement inspiré de la page 157 de ce document: https://connect-prd-cdn.unity.com/20190813/b14a9067-6cd7-4789-876f-0f4ea0d3507e/All%20Lesson%20Plans.pdf?utm_source=chatgpt.com#page=157
         for (int i=0;i<nbrClients;i++)
         {
-            yield return new WaitForSeconds(3);
+            //Les difficultes vont de 0 à 2, donc c'est correct
+            yield return new WaitForSeconds(5 - PlayerPrefs.GetInt("Difficulte"));
             //Diversifier les clients en laissant au hasard leur chances d'apparition
             int idClient = Random.Range(0, prefabClients.Length);
-            Debug.Log("spawn");
             ApparaitreClient(prefabClients[idClient]);
         }
     }

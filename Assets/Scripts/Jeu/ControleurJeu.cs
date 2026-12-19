@@ -47,11 +47,11 @@ public class ControleurJeu : MonoBehaviour
 
         //Section difficulte
         int difficulte = PlayerPrefs.GetInt("Difficulte");
-        if (difficulte == 2)
+        if (difficulte == 1) //Mode moyen
         {
             onDifficulte.Invoke(Color.violet, 8.0f);
         }
-        else if (difficulte == 3)
+        else if (difficulte == 2) //Mode difficile
         {
             onDifficulte?.Invoke(Color.red, 10.0f);
         }
@@ -180,6 +180,7 @@ public class ControleurJeu : MonoBehaviour
     /// <param name="patiencePerdue">La patience du client au moment de son départ. Est égale au maximum si la patience était égale à 0.</param>
     public void ClientPerdu(float patiencePerdue)
     {
+        Debug.Log("-1 etoile");
         Score -= Mathf.RoundToInt(patiencePerdue);
         gestionScore.PerdreEtoile();
         etoilesScore = gestionScore.NbrEtoiles;

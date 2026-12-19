@@ -35,10 +35,7 @@ public class InterfaceReception : MonoBehaviour
         for (int i = 0; i < stockage.Length; i++)
         {
             //Si les données contiennent un plat, alors on l'ajoute à nos sections de stock.
-            if (parent.GetTabNourriture()[i] == null)
-            {
-                Debug.Log("Ne contient rien");
-            } else
+            if (parent.GetTabNourriture()[i] != null)
             {
                 stockage[i].ChangerNourriture(parent.GetTabNourriture()[i].GetPlat());
             }
@@ -80,6 +77,7 @@ public class InterfaceReception : MonoBehaviour
             {
                 nourritureAInvoquer = objetsPlats[i];
                 spawnNourriture.ApparaitrePlat(nourritureAInvoquer);
+                FileAttente.Instance.GetPremierClientReception().RecevoirPlat(nourritureAInvoquer.GetPlat());
                 return;
             }
         }

@@ -1286,7 +1286,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Client
   UIClient: {fileID: 1663716974136604871}
-  <PatienceMax>k__BackingField: 30
+  <PatienceMax>k__BackingField: 45
   formulesCommande:
   - 'Grrr garh mrr '
   - 'Fargh rah '

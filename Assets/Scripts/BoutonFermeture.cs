@@ -9,8 +9,6 @@ public class BoutonFermeture : MonoBehaviour
 
     [SerializeField, Tooltip("Interface liée au bouton")]
     private GameObject interfaceLiee;
-
-    public static Action fermetureUI;
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
@@ -21,7 +19,6 @@ public class BoutonFermeture : MonoBehaviour
     /// </summary>
     public void SurClic()
     {
-        fermetureUI?.Invoke();
         interfaceLiee.SetActive(false);
     }
 

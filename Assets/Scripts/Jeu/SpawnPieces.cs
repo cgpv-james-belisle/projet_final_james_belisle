@@ -48,7 +48,6 @@ public class SpawnPieces : MonoBehaviour
         int choixMonnaiePaiement = Random.Range(0, 3);
         if (!convertir)
         {
-            Debug.Log("Aucune conversion");
             if (choixMonnaiePaiement == 0) //Or:
             {
                 for (int i = 0; i < platChoisi.prixOr; i++) {
@@ -81,7 +80,6 @@ public class SpawnPieces : MonoBehaviour
             {
                 choixMonnaieConversion = Random.Range(0, 3);
             }
-            Debug.Log($"Conversion de {tabPieces[choixMonnaieConversion]} vers: {tabPieces[choixMonnaiePaiement]}");
             //On converti pour savoir combien de pièces on doit spawn
             int nbrPieces = Conversion(choixMonnaiePaiement, choixMonnaieConversion, platChoisi);
             //On spawn la pièce qu'on va devoir convertir
@@ -111,7 +109,7 @@ public class SpawnPieces : MonoBehaviour
             }
             else //Si on paie par argent
             {
-                nbPiecesPaiement = Mathf.CeilToInt(tabPieces[choixMonnaiePaiement].GetValeurArgent() / tabPieces[choixMonnaieConversion].GetValeurArgent()) * platChoisi.prixOr;
+                nbPiecesPaiement = Mathf.CeilToInt(tabPieces[choixMonnaiePaiement].GetValeurArgent() / tabPieces[choixMonnaieConversion].GetValeurArgent()) * platChoisi.prixArgent;
             }
         } else //Si on convertir vers le bas (Or-->Argent-->Bronze)
         {

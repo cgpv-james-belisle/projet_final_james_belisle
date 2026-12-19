@@ -35,7 +35,7 @@ public class SelecteurDifficulte : MonoBehaviour
         //PlayerPrefs peut se conserver entre parties comme entre scènes. C'est donc une façon idéale d'informer le jeu de la difficulté choisie
         //Référence: https://docs.unity3d.com/6000.6/Documentation/ScriptReference/PlayerPrefs.html
         //Référence SetInt: https://docs.unity3d.com/6000.6/Documentation/ScriptReference/PlayerPrefs.SetInt.html
-        PlayerPrefs.SetInt("IndexDifficulte", changement.value);
+        PlayerPrefs.SetInt("Difficulte", changement.value);
         Debug.Log(changement.value);
     }
 }

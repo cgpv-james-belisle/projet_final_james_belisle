@@ -10,6 +10,7 @@ public class DonneesReception : MonoBehaviour
     {
         stockNourriture = new Nourriture[3];
         enfant = GetComponentInChildren<InterfaceReception>();
+        SectionStock.onInvoquer += SupprimerRepas;
     }
 
     public bool AjouterRepas(Nourriture repas)
@@ -23,6 +24,30 @@ public class DonneesReception : MonoBehaviour
             }
         }
         return false;
+    }
+    /// <summary>
+    /// Méthode lancée lorsqu'on invoque un plat
+    /// </summary>
+    /// <param name="plat">Le type de plat invoqué</param>
+    public void SupprimerRepas(Plat plat)
+    {
+        Debug.Log($"{stockNourriture[0]} {stockNourriture[1]} {stockNourriture[2]}");
+        for (int i = 0; i < stockNourriture.Length; i++) {
+            if (stockNourriture[i] != null && stockNourriture[i].GetPlat() == plat)
+            {
+                stockNourriture[i] = null;
+                return;
+            }
+        }
+        Debug.Log("Nourriture à supprimer non trouvée?");
+    }
+    /// <summary>
+    /// Méthode qui se lance à la destruction de l'objet
+    /// </summary>
+    private void OnDestroy()
+    {
+        //Éviter les pertes de mémoire
+        SectionStock.onInvoquer -= SupprimerRepas;
     }
 
     public Nourriture[] GetTabNourriture()

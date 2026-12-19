@@ -32,6 +32,10 @@ public class FileAttente : MonoBehaviour
         clientsFileCommande = new Client[positionsFileCommande.Length];
         clientsFileReception = new Client[positionsFileReception.Length];
     }
+    /// <summary>
+    /// Méthode lancée lorsqu'un client apparaît. Elle assigne un emplacement sur la file au client.
+    /// </summary>
+    /// <param name="client">Le client à guider</param>
     public void AjouterClientListe(Client client)
     {
         if (clientsFileCommande == null)
@@ -64,7 +68,10 @@ public class FileAttente : MonoBehaviour
         }
         Debug.Log("Script a essayé de faire quitter un client qui n'est pas dans la file(Reception).");
     }
-
+    /// <summary>
+    /// Méthode qui permet de faire avancer le client une fois sa commande faite. 
+    /// </summary>
+    /// <param name="satisfait">Si true, le client va à la réception (bon plat choisi) Si false, le client quitte le restaurant (mauvais plat choisi)</param>
     public void ClientCommandeFaite(bool satisfait)
     {
         if (clientsFileCommande[0] != null && clientsFileReception.Last() == null)
@@ -93,16 +100,24 @@ public class FileAttente : MonoBehaviour
             }
             else
             {
+                Debug.Log("commandefaitefalse");
                 clientsFileCommande[0].QuitterRestaurant(false);
+                ControleurJeu.Instance.ClientPerdu(clientsFileCommande[0].PatienceActuelle);
                 clientsFileCommande[0] = null;
+                
                 AvancerFileCommande();
                 return;
             }
         }
             Debug.Log("Script a essayé de faire quitter un client qui n'est pas dans la file(Reception).");
     }
+    /// <summary>
+    /// Méthode qui permet à tous les clients dans la file de commande d'avancer.
+    /// À noter que la méthode a été codée pour une file où aucun client ne quitte abruptement (ne gère pas les emplacements vide entre clients)
+    /// </summary>
     public void AvancerFileCommande()
     {
+        Debug.Log("Avancement dans file de commande");
         Client clientTransfert;
         if (clientsFileCommande[0] == null)
         {
@@ -125,6 +140,9 @@ public class FileAttente : MonoBehaviour
             Debug.Log("[COMMANDE] File pleine, ne peut avancer.");
         }
     }
+    /// <summary>
+    /// Méthode qui permet aux clients dans la file de réception d'avancer une fois la place libérée
+    /// </summary>
     public void AvancerFileReception()
     {
         Client clientTransfert;

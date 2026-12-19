@@ -25,6 +25,7 @@ public class GestionScore : MonoBehaviour
 
     public void PerdreEtoile()
     {
+        Debug.Log($"Étoiles: {NbrEtoiles} - 1");
         //À tester
         NbrEtoiles--;
         if (NbrEtoiles == 0)
@@ -32,7 +33,6 @@ public class GestionScore : MonoBehaviour
             partiePerdue?.Invoke();
         }
         etoilesScore[NbrEtoiles].SetActive(false);
-        
     }
     public void MettreAJourScore()
     {

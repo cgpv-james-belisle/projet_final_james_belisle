@@ -44,6 +44,8 @@ public class InterfaceCommande : MonoBehaviour
             FileAttente.Instance.ClientCommandeFaite(true);
             texteResultat.color = Color.forestGreen;
             texteResultat.text = "Satisfait";
+            //Si c'est le bon plat, on le garde en stock pour plus tard
+            donnees.AjouterRepas(plat);
         } else
         {
             FileAttente.Instance.ClientCommandeFaite(false);
@@ -52,7 +54,7 @@ public class InterfaceCommande : MonoBehaviour
         }
         ControleurJeu.Instance.ReinitialiserPieces();
         SpawnPieces.Instance.AchatFini();
-        donnees.AjouterRepas(plat);
+        
     }
 
     private void OnDisable()

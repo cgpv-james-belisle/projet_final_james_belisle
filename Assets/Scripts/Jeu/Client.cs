@@ -39,12 +39,13 @@ public class Client : MonoBehaviour
     private EtatClient etatSuivant;
     #endregion
 
-
+    //Source pour l'utilisation d'une variable pour arrêter ma coroutine:
+    Coroutine coroutinePatience;
 
     private void Start()
     {
         AnimateurModele.SetInteger("Patience", PatienceMax);
-        
+        PatienceMax -= PlayerPrefs.GetInt("Difficulte") * 5; //Difficulte 1: -5 patience, 2: -10 patience. Le mode facile ne réduit pas la patience maximale.
         
     }
     // Start is called once before the first execution of Update after the MonoBehaviour is created
@@ -75,17 +76,20 @@ public class Client : MonoBehaviour
         platChoisi = plat;
         PreparerTexteCommande();
     }
+    /// <summary>
+    /// Méthode qui
+    /// </summary>
     private void PreparerTexteCommande()
     {
         int indexDifficulte = PlayerPrefs.GetInt("Difficulte");
-        if (Random.Range(0, 10) > indexDifficulte)
-        {
+        if (Random.Range(0, 3) <= indexDifficulte) //IndexDifficulte va de 0 à 2.
+        {//Difficulte 0: 100% nom réel, Difficulte 1: 0, 1 comparé à 0,1,2 (66%), Difficulte 2: 0,1,2 (100% synonyme)
             appelationPlat = platChoisi.synonymes[0].ToLower();
         } else
         {
             appelationPlat = platChoisi.nom.ToLower();
         }
-        texteCommande = $"{formulesCommande[0]} {appelationPlat}";
+        texteCommande = $"{formulesCommande[Random.Range(0,2)]} {appelationPlat}";
     }
     /// <summary>
     /// Méthode qui permet au client de se diriger vers la sortie du restaurant
@@ -100,14 +104,12 @@ public class Client : MonoBehaviour
         } else
         {
             ControleurJeu.Instance.ClientPerdu(PatienceMax);
-            StopCoroutine(CoroutineDrainPatience());
+            StopCoroutine(coroutinePatience);
             DesactiverUI();
             //S'il s'impatiente alors qu'il est en mode commande, alors on s'assure qu'il fasse avancer la file derriere lui
             if (FileAttente.Instance.GetPremierClientCommande() == this)
             {
-                FileAttente.Instance.AvancerFileCommande();
                 ControleurJeu.Instance.ReinitialiserPieces();
-
             }
         }
     }
@@ -120,7 +122,7 @@ public class Client : MonoBehaviour
     {
         PatienceActuelle = PatienceMax;
         UIClient.ActiverPatience(PatienceMax);
-        StartCoroutine(CoroutineDrainPatience());
+        coroutinePatience = StartCoroutine(CoroutineDrainPatience());
     }
     private void DesactiverUI()
     {
@@ -143,7 +145,14 @@ public class Client : MonoBehaviour
         }
         //Une fois que la patience est à zéro, on le fait quitter
         etatSuivant = new EtatQuitter();
-        ControleurJeu.Instance.ClientPerdu(PatienceMax);
+        if (FileAttente.Instance.GetPremierClientCommande() == this)
+        {
+            FileAttente.Instance.ClientCommandeFaite(false);
+        }
+        else
+        { //Puisque la file gère déjà la perte du score, alors on s'assure que le score descent pareil si on perd un client par patience.
+            ControleurJeu.Instance.ClientPerdu(PatienceMax);
+        }
 
     }
     public void Commander()
@@ -201,16 +210,21 @@ public class Client : MonoBehaviour
         yield return new WaitForSeconds(1.0f);
         Agent.SetDestination(destination);
     }
-
+    /// <summary>
+    /// Méthode qui se lance à partir du spawner de nourriture et qui fait réagir le client selon le plat donné.
+    /// </summary>
+    /// <param name="platRecu">Le plat donné au client.</param>
     public void ReceptionCommande(Plat platRecu)
     {
         if (platRecu == platChoisi)
         {
-            QuitterRestaurant(true);
+            FileAttente.Instance.ClientReceptionFaite(true);
         } else
         {
-            QuitterRestaurant(false);
+            FileAttente.Instance.ClientReceptionFaite(false);
         }
+        Debug.Log("Reception faire. Patience devrait arrêter.");
+        StopCoroutine(coroutinePatience);
     }
     /// <summary>
     /// Fonction qui détermine quand le client peut commencer sa commande
@@ -232,6 +246,38 @@ public class Client : MonoBehaviour
                 commandeFaite = true;
             }
         }
+    }
+
+    private void VerifierQuandRecevoir()
+    {
+        if (!Agent.hasPath || Agent.pathPending) //S'assurer que ce script ne se lance pas au début de partie
+            return;
+
+        if (FileAttente.Instance.GetPremierClientReception() == this)
+        {
+            if (Agent.remainingDistance <=0.5f)
+            {
+
+            }
+        }
+    }
+
+    public void RecevoirPlat(Plat plat)
+    {
+        if (plat == platChoisi) {
+            StartCoroutine(DelaiReception());
+        } else
+        {
+            etatSuivant = new EtatQuitter();
+            QuitterRestaurant(false);
+        }
+        
+    }
+
+    private IEnumerator DelaiReception()
+    {
+        yield return new WaitForSeconds(2);
+        QuitterRestaurant(true);
     }
     // Update is called once per frame
     void Update()

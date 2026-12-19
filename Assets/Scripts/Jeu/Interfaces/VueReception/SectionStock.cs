@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 
 public class SectionStock : MonoBehaviour
@@ -9,6 +10,8 @@ public class SectionStock : MonoBehaviour
 
     [SerializeField]
     private TMPro.TextMeshProUGUI texteNourriture;
+
+    public static event Action<Plat> onInvoquer;
     void Start()
     {
         //Dans la hierarchie, on a fondSection, et ensuite SectionReception, donc deux couches de parenté.
@@ -35,6 +38,7 @@ public class SectionStock : MonoBehaviour
         {
             //On fait apparaître la nourriture, puis 
             parent.InvoquerNourriture(NourritureStock);
+            onInvoquer?.Invoke(NourritureStock);
             NourritureStock = null;
             texteNourriture.text = "Aucun plat ici.";
         }
