@@ -35,6 +35,9 @@ public class ControleurJeu : MonoBehaviour
     public int NbrBronze { get; private set; }
     #endregion
 
+    //Nombre de clients choisis par le spawner
+    public int NbrClients { get; private set; } 
+
     //Section événement pour les lumieres
     public static event Action<Color, float> onDifficulte;
 
@@ -67,6 +70,17 @@ public class ControleurJeu : MonoBehaviour
         {
             onDifficulte?.Invoke(Color.red, 10.0f);
         }
+    }
+
+    public void SetNbrClients(int nbrClients)
+    {
+        NbrClients = nbrClients;
+        AfficherNbrClients(nbrClients);
+    }
+
+    public void AfficherNbrClients(int nbrClients)
+    {
+        interfaceJeu.MettreAJourNbrClients(nbrClients);
     }
     /// <summary>
     /// Méthode qui permet d'ajouter un client à la file d'attente sans avoir à utiliser le script de la file d'attente

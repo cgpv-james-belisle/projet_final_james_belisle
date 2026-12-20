@@ -14,16 +14,25 @@ public class InterfaceJeu : MonoBehaviour
 
     [SerializeField]
     private GameObject interfaceReception;
+    [SerializeField]
+    private GameObject interfaceOptions;
     #endregion
 
     [SerializeField]
-    private GameObject interfaceOptions;
+    private TMPro.TextMeshProUGUI texteNbrClients;
+
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
         interfaceFinJeu.SetActive(false);
         interfaceOptions.SetActive(false);
         interfaceCommande.SetActive(false);
+        
+    }
+
+    public void MettreAJourNbrClients(int nbrClients)
+    {
+        texteNbrClients.text = $"Clients: {ControleurJeu.Instance.NbrClients}";
     }
     /// <summary>
     /// Méthode qui fait s'assicher les commandes (accessible)

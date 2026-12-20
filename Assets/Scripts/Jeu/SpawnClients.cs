@@ -26,6 +26,7 @@ public class SpawnClients : MonoBehaviour
     {
         Client.onClientParti += ClientParti;
         nbrClients = 3 + PlayerPrefs.GetInt("Difficulte");
+        ControleurJeu.Instance.SetNbrClients(nbrClients);
         clientsServis = 0;
         //Apparement j'ai pas besoin de mettre un nom de dossier dans l'appel puisqu'il me retourne juste ceux de type Plat.
         plats = Resources.LoadAll<Plat>("/");
@@ -76,6 +77,7 @@ public class SpawnClients : MonoBehaviour
     private void ClientParti()
     {
         clientsServis++;
+        ControleurJeu.Instance.SetNbrClients(nbrClients- clientsServis);
         if (clientsServis == nbrClients)
         {
             ControleurJeu.Instance.PartieFinie(true);

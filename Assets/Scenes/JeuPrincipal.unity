@@ -1789,6 +1789,7 @@ MonoBehaviour:
   - {fileID: 1941184203725147706, guid: 0707739d378e419498edbf92783523ea, type: 3}
   - {fileID: 2819902043288753841, guid: a663b4465a6eb984c8ce4570335cd70e, type: 3}
   - {fileID: -7895535940363575062, guid: 4f72bd877d94d444ca1437aaea6129b4, type: 3}
+  <DelaiSpawn>k__BackingField: 0
 --- !u!4 &165404397
 Transform:
   m_ObjectHideFlags: 0
@@ -13439,7 +13440,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: 'Meilleur Score:'
+  m_text: Meilleur Score
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -13466,8 +13467,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 76
-  m_fontSizeBase: 76
+  m_fontSize: 70
+  m_fontSizeBase: 70
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
@@ -18221,7 +18222,7 @@ MonoBehaviour:
   - {fileID: 688860592}
   - {fileID: 2101129404}
   - {fileID: 1662027779}
-  texteScore: {fileID: 1321782421}
+  texteScore: {fileID: 1282575393}
   meilleurScore: {fileID: 1321782421}
 --- !u!1 &1923830640
 GameObject:
@@ -20000,6 +20001,7 @@ MonoBehaviour:
   interfaceCommande: {fileID: 205522575}
   interfaceReception: {fileID: 1113456532}
   interfaceOptions: {fileID: 47023979}
+  texteNbrClients: {fileID: 178689453}
 --- !u!1 &2101129404
 GameObject:
   m_ObjectHideFlags: 0

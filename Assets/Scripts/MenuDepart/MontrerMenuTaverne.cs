@@ -1,4 +1,7 @@
 using UnityEngine;
+/// <summary>
+/// Classe de base désactivant l'apparition du menu lors du début de la scène du menu de départ
+/// </summary>
 
 public class MontrerMenuTaverne : MonoBehaviour
 {

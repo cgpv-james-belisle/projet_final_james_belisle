@@ -1,6 +1,10 @@
 using UnityEngine;
 using UnityEngine.Audio;
 
+/// <summary>
+/// Classe abandonnée qui servait auparavant à modifier le son des émetteurs de musique
+/// A été remplacé par la modification des dB directement dans les audiogroups
+/// </summary>
 [RequireComponent (typeof(AudioSource))]
 public class Musique : MonoBehaviour
 {

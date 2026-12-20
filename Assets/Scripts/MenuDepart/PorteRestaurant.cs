@@ -1,5 +1,8 @@
 using System.Collections;
 using UnityEngine;
+/// <summary>
+/// Classe gérant le comportement de la porte lors du menu de départ
+/// </summary>
 [RequireComponent (typeof(Animator), typeof(AudioSource))]
 public class PorteRestaurant : MonoBehaviour
 {
@@ -25,14 +28,10 @@ public class PorteRestaurant : MonoBehaviour
         animator = gameObject.GetComponent<Animator>();
         porteOuverte = false;
     }
-
-    //private IEnumerator CoroutineAnimation(string nomAnimation)
-    //{
-
-    //    animator.Play(nomAnimation);
-    //    yield return new WaitForEndOfFrame(); //60 frames puisque c'est la longueur de l'animation
-    //}
-
+    /// <summary>
+    /// Méthode qui se déclenche lorsque le collider en mode trigger détecte une entrée
+    /// </summary>
+    /// <param name="other">Le composant qui entre en trigger</param>
     private void OnTriggerEnter(Collider other)
     {
         if (other.gameObject.TryGetComponent(out CameraDepart camera) && !porteOuverte) //TODO: ajouter une réaction pour lorsque l'objet est un monstre client ou le joueur
@@ -47,6 +46,10 @@ public class PorteRestaurant : MonoBehaviour
         }
         
     }
+    /// <summary>
+    /// Méthode qui se déclenche lorsque le collider en mode trigger détecte une sortie
+    /// </summary>
+    /// <param name="other">Le composant qui sort du trigger</param>
     private void OnTriggerExit(Collider other)
     {
         if (other.gameObject.CompareTag("Camera") && porteOuverte) //TODO: ajouter une réaction pour lorsque l'objet est un monstre client ou le joueur

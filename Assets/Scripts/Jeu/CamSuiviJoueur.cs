@@ -1,5 +1,8 @@
 using UnityEngine;
 
+/// <summary>
+/// Classe de base assignée à la caméra du jeu pour qu
+/// </summary>
 public class CamSuiviJoueur : MonoBehaviour
 {
     [SerializeField]
