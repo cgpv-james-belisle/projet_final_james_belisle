@@ -1,5 +1,4 @@
 using System.Collections;
-using UnityEditor.Animations;
 using UnityEngine;
 [RequireComponent (typeof(Animator), typeof(AudioSource))]
 public class PorteRestaurant : MonoBehaviour

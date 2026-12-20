@@ -71,7 +71,6 @@ public class BoutonConversion : MonoBehaviour
     /// </summary>
     public void Convertir()
     {
-        Debug.Log("Convertir appele");
         //Vérifier si on convertir en descendant
         if (pieceAConvertir.valeurOr > pieceConvertie.valeurOr)
         {
@@ -167,12 +166,5 @@ public class BoutonConversion : MonoBehaviour
                 SpawnPieces.Instance.Transaction(pieceAConvertir, pieceConvertie, nbPourConversion, nbConverti);
             }
         }
-        
-    }
- 
-    // Update is called once per frame
-    void Update()
-    {
-        
     }
 }

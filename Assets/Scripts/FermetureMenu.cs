@@ -1,7 +1,9 @@
 using System;
 using System.Diagnostics.CodeAnalysis;
 using UnityEngine;
-
+/// <summary>
+/// Classe qui s'associe à un bouton qui ferme une interface pour en ouvrir une autre.
+/// </summary>
 public class FermetureMenu : MonoBehaviour
 {
 
@@ -12,11 +14,6 @@ public class FermetureMenu : MonoBehaviour
     private GameObject interfaceToggle;
 
     public static Action fermetureUI;
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
-    void Start()
-    {
-        
-    }
     /// <summary>
     /// Méthode simple pour fermer l'interface liée au bouton de fermeture
     /// </summary>
@@ -30,11 +27,5 @@ public class FermetureMenu : MonoBehaviour
         }
         interfaceToggle?.SetActive(true);
         interfaceLiee.SetActive(false);
-    }
-
-    // Update is called once per frame
-    void Update()
-    {
-        
     }
 }

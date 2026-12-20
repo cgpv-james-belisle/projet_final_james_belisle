@@ -2,13 +2,16 @@ using UnityEngine;
 
 public class SpawnPieces : MonoBehaviour
 {
+    #region
     [SerializeField]
     private Monnaie PieceOr;
     [SerializeField]
     private Monnaie PieceArgent;
     [SerializeField]
     private Monnaie PieceBronze;
+    #endregion
 
+    //Détermine si la monnaie devra être convertie
     private bool convertir;
 
     private AudioSource audioSource;
@@ -30,20 +33,16 @@ public class SpawnPieces : MonoBehaviour
             Destroy(gameObject);
         }
     }
-
-    // Update is called once per frame
-    void Update()
-    {
-        
-    }
     /// <summary>
     /// Méthode qui calcule les pièces à déposer pour pouvoir payer
     /// </summary>
     /// <param name="platChoisi">Le plat que le client a choisi</param>
     public void CalculerPieces(Plat platChoisi)
     {
-        //Une chance sur deux de forcer le joueur à convertir
-        convertir = Random.Range(0, 2) == 1? true : false;
+        //Plus c'est difficile, plus le joueur devra convertir
+        convertir = Random.Range(0, PlayerPrefs.GetInt("Difficulte")+1) == 0? false : true;
+        //Facile: 0% conversion, moyen: 50% conversion, difficile: 66% conversion.
+        
         //Le choix de la monnaie avec laquelle on s'attend que le joueur paye.
         int choixMonnaiePaiement = Random.Range(0, 3);
         if (!convertir)
@@ -157,7 +156,13 @@ public class SpawnPieces : MonoBehaviour
             Destroy(pieceEnfant.gameObject);
         }
     }
-
+    /// <summary>
+    /// Méthode qui se lance lorsqu'une conversion de pièce est faite. Permet de spawner la monnaie résultante.
+    /// </summary>
+    /// <param name="typePieceAConvertir">Le type de monnaie qui sera converti</param>
+    /// <param name="typePieceConvertie">Le type de monnaie qui résultera de la conversion</param>
+    /// <param name="nbrMonnaieConvertir">Nombre de pièces qui sera converties</param>
+    /// <param name="nbrMonnaieConvertie">Nombre de pièces résultantes de la conversion</param>
     public void Transaction(Piece typePieceAConvertir, Piece typePieceConvertie, int nbrMonnaieConvertir, int nbrMonnaieConvertie)
     {
         foreach (Transform pieceEnfant in transform)

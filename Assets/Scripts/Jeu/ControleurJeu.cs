@@ -1,6 +1,8 @@
 using System;
 using UnityEngine;
-
+/// <summary>
+/// Classe qui contrôle la majorité du déroulement du jeu
+/// </summary>
 public class ControleurJeu : MonoBehaviour
 {
     //La partie qui permet d'en faire un singleton est grandement inspiré du contrôleur de jeu présenté à l'examen 1 du cours de Jeux 3D d'Alexandre Ouellet
@@ -8,6 +10,7 @@ public class ControleurJeu : MonoBehaviour
 
     public int Score {get; private set;}
 
+    #region Serializefield des gestionnaires liés
     [SerializeField]
     private FileAttente gestionFile;
 
@@ -15,17 +18,27 @@ public class ControleurJeu : MonoBehaviour
     private SectionArgent afficheurMonnaie;
 
     [SerializeField]
-    GestionScore gestionScore;
+    private GestionScore gestionScore;
 
-    private int etoilesScore;
+    [SerializeField]
+    private GestionFinPartie gestionFinPartie;
+    //Nécessaire pour s'assurer que toutes les interfaces susceptible de se superposer n'apparaîssent pas
+    [SerializeField]
+    private InterfaceJeu interfaceJeu;
+    #endregion
+
+    public int EtoilesScore { get; private set; }
+    #region Compteurs d'argent
     //Cette section contient le nombre de pièces déposées par le client.
     public int NbrOr { get; private set;}
     public int NbrArgent { get; private set;}
     public int NbrBronze { get; private set; }
+    #endregion
 
     //Section événement pour les lumieres
     public static event Action<Color, float> onDifficulte;
 
+    
     private void Awake()
     {
         if (Instance == null)
@@ -40,10 +53,9 @@ public class ControleurJeu : MonoBehaviour
     private void Start()
     {
         Score = 0;
-        etoilesScore = gestionScore.NbrEtoiles;
         //Les événements délégués, selon cette vidéo: https://youtu.be/J01z1F-du-E?t=169&si=6tiADoVMe78efXFQ
         //Peuvent être utilisés par d'autres scripts sans besoin d'un singleton, s'il est static
-        GestionScore.partiePerdue += PartiePerdue;
+        GestionScore.partiePerdue += PartieFinie;
 
         //Section difficulte
         int difficulte = PlayerPrefs.GetInt("Difficulte");
@@ -89,22 +101,21 @@ public class ControleurJeu : MonoBehaviour
         if (typePiece =="PieceOr")
         {
             NbrOr++;
-            Debug.Log("Or++");
         } else if (typePiece == "PieceArgent")
         {
             NbrArgent++;
-            Debug.Log("Argent++");
         } else if (typePiece == "PieceBronze")
         {
             NbrBronze++;
-            Debug.Log("Bronze++");
         } else
         {
             Debug.Log($"Type de pièce inconnu: {typePiece}");
         }
         afficheurMonnaie.MiseAJourMontant();
     }
-
+    /// <summary>
+    /// Méthode qui permet de réinitialiser le compteur de pièces et les pièces du système lorsqu'une transaction est complétée
+    /// </summary>
     public void ReinitialiserPieces()
     {
         NbrArgent = 0;
@@ -112,7 +123,15 @@ public class ControleurJeu : MonoBehaviour
         NbrOr = 0;
         afficheurMonnaie.MiseAJourMontant();
     }
-
+    /// <summary>
+    /// Méthode qui fait l'échange de pièces en utilisant les pièces du système
+    /// Ne doit être lancée que lorsque Le nombre de pièces à convertir est suffisant.
+    /// On ne peut convertir un type de pièces en lui-même.
+    /// </summary>
+    /// <param name="typePieceAConvertir">Nom de la monnaie qui sera convertie. Exemple: "Or", "Argent", "Bronze"</param>
+    /// <param name="typePieceConvertie">Nom de la monnaie qui résultera de la conversion. Exemple: "Or", "Argent", "Bronze"</param>
+    /// <param name="nbrPieceDepensees">Nombre de pièces nécessaires pour la conversion</param>
+    /// <param name="nbrPieceDonnees">Nombre de pièces résultant de la conversion.</param>
     public void TransformerPieces(String typePieceAConvertir, String typePieceConvertie, int nbrPieceDepensees, int nbrPieceDonnees)
     {
         if (typePieceAConvertir == "Or")
@@ -169,10 +188,14 @@ public class ControleurJeu : MonoBehaviour
         }
         afficheurMonnaie.MiseAJourMontant();
     }
-
+    /// <summary>
+    /// Méthode lancée lorsqu'un client est servi avec succès
+    /// </summary>
+    /// <param name="patienceRestante">Patience du client qui sera ajoutée au score</param>
     public void ClientServi(float patienceRestante)
     {
         Score += Mathf.RoundToInt(patienceRestante);
+        gestionScore.MettreAJourScore();
     }
     /// <summary>
     /// Méthode qui réagit au départ d'un client non satisfait
@@ -180,29 +203,33 @@ public class ControleurJeu : MonoBehaviour
     /// <param name="patiencePerdue">La patience du client au moment de son départ. Est égale au maximum si la patience était égale à 0.</param>
     public void ClientPerdu(float patiencePerdue)
     {
-        Debug.Log("-1 etoile");
         Score -= Mathf.RoundToInt(patiencePerdue);
+        EtoilesScore--;
         gestionScore.PerdreEtoile();
-        etoilesScore = gestionScore.NbrEtoiles;
+        gestionScore.MettreAJourScore();
+        EtoilesScore = gestionScore.NbrEtoiles;
     }
-    public void PartiePerdue()
+    /// <summary>
+    /// Méthode mettant fin au jeu
+    /// </summary>
+    /// <param name="victoire">Détermine si le jeu est gagné ou perdu.</param>
+    public void PartieFinie(bool victoire)
     {
+        EtoilesScore = gestionScore.NbrEtoiles;
+        interfaceJeu.CacherTousInterfaces();
+        ControleurJoueur.Instance.DeverouillerSouris();
         PauserJeu();
         if (Score > PlayerPrefs.GetInt("MeilleurScore"))
         {
             PlayerPrefs.SetInt("MeilleurScore", Score);
         }
-    }
-
-    public void AfficherOptions()
-    {
-        PauserJeu();
+        gestionFinPartie.AfficherEcranFin(victoire);
         
     }
     //On évite les fuites de mémoire en enlevent les fonctions des événements
     private void OnDestroy()
     {
-        GestionScore.partiePerdue -= PartiePerdue;
+        GestionScore.partiePerdue -= PartieFinie;
     }
 
     // Update is called once per frame

@@ -3,6 +3,9 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 
+/// <summary>
+/// Classe gérant les deux files d'attente et leur interactions avec les clients en file
+/// </summary>
 public class FileAttente : MonoBehaviour
 {
     [SerializeField]
@@ -50,8 +53,6 @@ public class FileAttente : MonoBehaviour
                 return;
             }
         }
-
-        //TODO: événement pour activer la barre de patience du client
     }
     /// <summary>
     /// Méthode qui se lance dès qu'un client se voit remettre son plat
@@ -100,9 +101,7 @@ public class FileAttente : MonoBehaviour
             }
             else
             {
-                Debug.Log("commandefaitefalse");
                 clientsFileCommande[0].QuitterRestaurant(false);
-                ControleurJeu.Instance.ClientPerdu(clientsFileCommande[0].PatienceActuelle);
                 clientsFileCommande[0] = null;
                 
                 AvancerFileCommande();
@@ -117,7 +116,6 @@ public class FileAttente : MonoBehaviour
     /// </summary>
     public void AvancerFileCommande()
     {
-        Debug.Log("Avancement dans file de commande");
         Client clientTransfert;
         if (clientsFileCommande[0] == null)
         {
@@ -180,11 +178,5 @@ public class FileAttente : MonoBehaviour
     public Client GetPremierClientReception()
     {
         return clientsFileReception.First();
-    }
-
-    // Update is called once per frame
-    void Update()
-    {
-        
     }
 }

@@ -1,5 +1,7 @@
 using UnityEngine;
-
+/// <summary>
+/// État du client lancé lorsqu'il doit quitter le restaurant
+/// </summary>
 public class EtatQuitter : EtatClient
 {
     public override void OnEntrer(Client client)
@@ -11,10 +13,7 @@ public class EtatQuitter : EtatClient
     }
     public override EtatClient OnExecuter(Client client)
     {
-        //if (client.Agent.velocity.magnitude != 0)
-        //{
-        //    return new EtatDeplacement();
-        //}
+        //On ne traite rien car le client ne revient pas une fois qu'il quitte.
         return this;
     }
 

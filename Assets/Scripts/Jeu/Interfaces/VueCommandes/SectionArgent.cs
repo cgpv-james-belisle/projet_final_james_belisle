@@ -1,5 +1,7 @@
 using UnityEngine;
-
+/// <summary>
+/// Classe s'occupant de l'apparence des compteurs d'argent sur l'interface de commande
+/// </summary>
 public class SectionArgent : MonoBehaviour
 {
     [SerializeField]
@@ -18,7 +20,6 @@ public class SectionArgent : MonoBehaviour
 
     public void MiseAJourMontant()
     {
-        Debug.Log($"{ControleurJeu.Instance.NbrOr} : {ControleurJeu.Instance.NbrArgent} : {ControleurJeu.Instance.NbrBronze}");
         quantiteArgent.text = $"Argent: {ControleurJeu.Instance.NbrArgent}";
         quantiteBronze.text = $"Bronze: {ControleurJeu.Instance.NbrBronze}";
         quantiteOr.text = $"Or: {ControleurJeu.Instance.NbrOr}";

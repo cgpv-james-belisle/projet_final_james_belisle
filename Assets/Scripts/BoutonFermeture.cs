@@ -9,22 +9,11 @@ public class BoutonFermeture : MonoBehaviour
 
     [SerializeField, Tooltip("Interface liée au bouton")]
     private GameObject interfaceLiee;
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
-    void Start()
-    {
-        
-    }
     /// <summary>
     /// Méthode simple pour fermer l'interface liée au bouton de fermeture
     /// </summary>
     public void SurClic()
     {
         interfaceLiee.SetActive(false);
-    }
-
-    // Update is called once per frame
-    void Update()
-    {
-        
     }
 }

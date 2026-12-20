@@ -1,6 +1,8 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
-
+/// <summary>
+/// Classe gérant les contrôles de joueur sur son avatar et la caméra à la première personne
+/// </summary>
 [RequireComponent(typeof(CharacterController))]
 public class ControleurJoueur : MonoBehaviour
 {
@@ -95,7 +97,10 @@ public class ControleurJoueur : MonoBehaviour
             rotationJoueur = false;
         }
     }
-
+    /// <summary>
+    /// Méthode qui permet d'alterner entre afficher et cacher le menu options durant le jeu
+    /// </summary>
+    /// <param name="contexte">Le contexte de l'action du joueur</param>
     private void AfficherOptions(InputAction.CallbackContext contexte)
     {
         //Pour faire un toggle
@@ -123,6 +128,10 @@ public class ControleurJoueur : MonoBehaviour
         GestionMouvement(mouvement);
         GestionSouris(sourisDelta);
     }
+    /// <summary>
+    /// Méthode qui gère le déplacement du joueur selon ses touches
+    /// </summary>
+    /// <param name="mouvement">Matrice du mouvement du joueur sur X, Y, et Z</param>
     private void GestionMouvement(Vector2 mouvement)
     {
         Vector3 avant = transform.forward;
@@ -135,7 +144,10 @@ public class ControleurJoueur : MonoBehaviour
 
         controlleurJoueur.Move(directionMouvement*Time.deltaTime);
     }
-
+    /// <summary>
+    /// Méthode qui gère la rotation de la caméra et du modèle du joueur
+    /// </summary>
+    /// <param name="sourisDelta">Mouvement de la souris</param>
     private void GestionSouris(Vector2 sourisDelta)
     {
         //Petit détail pour la qualité de vie selon moi: le mouvement de la caméra suit pas la souris en mode libre.
@@ -148,9 +160,5 @@ public class ControleurJoueur : MonoBehaviour
             transform.rotation *= Quaternion.Euler(0, sourisDelta.x * sensibiliteCamera, 0);
         }
         
-    }
-    private void OnDestroy()
-    {
-
     }
 }

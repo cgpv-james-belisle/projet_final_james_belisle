@@ -1,13 +1,20 @@
 using System;
 using UnityEngine;
-
+/// <summary>
+/// Classe contrôlant l'apparition des interfaces dans le jeu.
+/// </summary>
 public class InterfaceJeu : MonoBehaviour
 {
+    #region Interfaces liées
     [SerializeField]
     private GameObject interfaceFinJeu;
 
     [SerializeField]
     private GameObject interfaceCommande;
+
+    [SerializeField]
+    private GameObject interfaceReception;
+    #endregion
 
     [SerializeField]
     private GameObject interfaceOptions;
@@ -17,17 +24,10 @@ public class InterfaceJeu : MonoBehaviour
         interfaceFinJeu.SetActive(false);
         interfaceOptions.SetActive(false);
         interfaceCommande.SetActive(false);
-        //Pour ajouter sa contribution à la partie perdue
-        GestionScore.partiePerdue += FinirJeu;
     }
-    private void FinirJeu()
-    {
-        //Pauser le jeu
-        ControleurJeu.Instance.PauserJeu();
-        interfaceFinJeu.SetActive(true);
-        ControleurJoueur.Instance.DeverouillerSouris();
-    }
-
+    /// <summary>
+    /// Méthode qui fait s'assicher les commandes (accessible)
+    /// </summary>
     public void AfficherCommande()
     {
         if (!interfaceCommande.activeSelf)
@@ -35,6 +35,9 @@ public class InterfaceJeu : MonoBehaviour
             interfaceCommande.SetActive(true);
         }
     }
+    /// <summary>
+    /// Méthode qui fait se cacher les commandes (accessible)
+    /// </summary>
     public void CacherCommande()
     {
         if (interfaceCommande.activeSelf)
@@ -42,19 +45,12 @@ public class InterfaceJeu : MonoBehaviour
             interfaceCommande.SetActive(false);
         }
     }
-
-    public void AfficherOptions()
+    /// <summary>
+    /// Méthode qui cache toutes les interfaces qui ne sont pas le menu options
+    /// </summary>
+    public void CacherTousInterfaces()
     {
-        interfaceOptions.SetActive(true);
-    }
-
-    private void OnDestroy()
-    {
-        GestionScore.partiePerdue -= FinirJeu;
-    }
-    // Update is called once per frame
-    void Update()
-    {
-        
+        interfaceCommande.SetActive(false);
+        interfaceReception.SetActive(false);
     }
 }

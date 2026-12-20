@@ -1,5 +1,7 @@
 using UnityEngine;
-
+/// <summary>
+/// Classe gérant le bouton qui fait apparaître le menu options sur l'écran de départ
+/// </summary>
 public class BoutonOptions : MonoBehaviour
 {
 
@@ -13,15 +15,12 @@ public class BoutonOptions : MonoBehaviour
     {
         menuOptions.SetActive(false);
     }
+    /// <summary>
+    /// Méthode lancée au clic sur le bouton qui fait apparaître l'interface d'options.
+    /// </summary>
     public void ClicBouton()
     {
         menuOptions.SetActive(true);
         menuBoutons.SetActive(false);
-    }
-
-    // Update is called once per frame
-    void Update()
-    {
-        
     }
 }

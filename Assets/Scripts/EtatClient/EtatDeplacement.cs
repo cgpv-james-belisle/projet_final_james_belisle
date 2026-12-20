@@ -1,5 +1,8 @@
 using UnityEngine;
 
+/// <summary>
+/// Classe gérant l'état dans lequel le client est en mouvement
+/// </summary>
 public class EtatDeplacement : EtatClient
 {
     public override void OnEntrer(Client client)

@@ -2,20 +2,13 @@ using System.Linq.Expressions;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
+/// <summary>
+/// Classe qui utilise le dropdown dans le menu de départ pour modifier la difficulté du jeu
+/// </summary>
 [RequireComponent(typeof(TMP_Dropdown))]
 public class SelecteurDifficulte : MonoBehaviour
 {
     private TMP_Dropdown dropdown;
-    private void Awake()
-    {
-        
-    }
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
-    void Start()
-    {
-        
-        
-    }
     //Méthode changée puisqu'au début de la boucle de jeu, l'objet dropdown est null (désactivé)
     private void OnEnable()
     {
@@ -25,6 +18,7 @@ public class SelecteurDifficulte : MonoBehaviour
         {
             ChangementDifficulte(dropdown);
         });
+        dropdown.value = PlayerPrefs.GetInt("Difficulte");
     }
     /// <summary>
     /// Méthode appelée lorsqu'on change le choix dans la sélection de difficulté

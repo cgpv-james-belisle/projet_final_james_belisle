@@ -1,7 +1,11 @@
+using System;
 using System.Collections;
 using UnityEngine;
 using UnityEngine.AI;
 
+/// <summary>
+/// Classe gérant le comportement du client
+/// </summary>
 public class Client : MonoBehaviour
 {
     #region Composants et variables d'état
@@ -42,6 +46,8 @@ public class Client : MonoBehaviour
     //Source pour l'utilisation d'une variable pour arrêter ma coroutine:
     Coroutine coroutinePatience;
 
+    public static event Action onClientParti;
+
     private void Start()
     {
         AnimateurModele.SetInteger("Patience", PatienceMax);
@@ -71,25 +77,29 @@ public class Client : MonoBehaviour
         etatSuivant = new EtatDeplacement();
         commandeFaite = false;
     }
+    /// <summary>
+    /// Classe assignant le plat choisi par le client.
+    /// </summary>
+    /// <param name="plat">Type de plat choisi par le client.</param>
     public void ChoisirCommande(Plat plat)
     {
         platChoisi = plat;
         PreparerTexteCommande();
     }
     /// <summary>
-    /// Méthode qui
+    /// Méthode qui gère le format du texte de la commande du client
     /// </summary>
     private void PreparerTexteCommande()
     {
         int indexDifficulte = PlayerPrefs.GetInt("Difficulte");
-        if (Random.Range(0, 3) <= indexDifficulte) //IndexDifficulte va de 0 à 2.
+        if (UnityEngine.Random.Range(0, 3) <= indexDifficulte) //IndexDifficulte va de 0 à 2.
         {//Difficulte 0: 100% nom réel, Difficulte 1: 0, 1 comparé à 0,1,2 (66%), Difficulte 2: 0,1,2 (100% synonyme)
             appelationPlat = platChoisi.synonymes[0].ToLower();
         } else
         {
             appelationPlat = platChoisi.nom.ToLower();
         }
-        texteCommande = $"{formulesCommande[Random.Range(0,2)]} {appelationPlat}";
+        texteCommande = $"{formulesCommande[UnityEngine.Random.Range(0,2)]} {appelationPlat}";
     }
     /// <summary>
     /// Méthode qui permet au client de se diriger vers la sortie du restaurant
@@ -104,26 +114,46 @@ public class Client : MonoBehaviour
         } else
         {
             ControleurJeu.Instance.ClientPerdu(PatienceMax);
-            StopCoroutine(coroutinePatience);
-            DesactiverUI();
+            
             //S'il s'impatiente alors qu'il est en mode commande, alors on s'assure qu'il fasse avancer la file derriere lui
             if (FileAttente.Instance.GetPremierClientCommande() == this)
             {
                 ControleurJeu.Instance.ReinitialiserPieces();
             }
         }
+        StopCoroutine(coroutinePatience);
+        DesactiverUI();
+        StartCoroutine(CoroutineDespawn());
     }
-
+    /// <summary>
+    /// Coroutine simple qui permet au client de disparaître après cinq secondes, une fois qu'il quitte le restaurant
+    /// </summary>
+    /// <returns>Une attente de 5 secondes avant de despawn</returns>
+    private IEnumerator CoroutineDespawn()
+    {
+        yield return new WaitForSeconds(5);
+        Destroy(gameObject);
+    }
+    /// <summary>
+    /// Méthode qui permet d'accéder au type de plat choisi par le client
+    /// </summary>
+    /// <returns></returns>
     public Plat GetPlatChoisi()
     {
         return platChoisi;
     }
+    /// <summary>
+    /// Méthode qui permet d'afficher la barre de patience du client et de la drainer
+    /// </summary>
     private void ActiverPatience()
     {
         PatienceActuelle = PatienceMax;
         UIClient.ActiverPatience(PatienceMax);
         coroutinePatience = StartCoroutine(CoroutineDrainPatience());
     }
+    /// <summary>
+    /// Méthode qui fait disparaître l'interface du client
+    /// </summary>
     private void DesactiverUI()
     {
         UIClient.CacherDialogue();
@@ -155,16 +185,27 @@ public class Client : MonoBehaviour
         }
 
     }
+    /// <summary>
+    /// Méthode qui réagit lorsqu'un client est en position de commande dans la file
+    /// </summary>
     public void Commander()
     {
         ActiverPatience();
         UIClient.AfficherDialogue(texteCommande);
         SpawnPieces.Instance.CalculerPieces(platChoisi);
     }
+    /// <summary>
+    /// Méthode permettant d'accéder à la destination du client
+    /// </summary>
+    /// <returns>Les coordonées de la destination du client</returns>
     public Vector3 GetDestination()
     {
         return Agent.destination;
     }
+    /// <summary>
+    /// Méthode qui permet d'assigner une destination au client
+    /// </summary>
+    /// <param name="positionDeplacement">Les coordonées de la destination choisie pour le client</param>
     public void ChangerDestination(Vector3 positionDeplacement)
     {
         bool reussi = Agent.SetDestination(positionDeplacement);
@@ -178,7 +219,7 @@ public class Client : MonoBehaviour
     /// Coroutine très basique qui ne sert qu'à contourner un bug avec le navmesh.
     /// </summary>
     /// <param name="destination">Destination que l'on souhaite assigner à l'agent</param>
-    /// <returns>Rien du tout</returns>
+    /// <returns>Attente de une seconde</returns>
     private IEnumerator CoroutineDelaiChangementDestination(Vector3 destination)
     {
         bool reussi = false;
@@ -186,7 +227,6 @@ public class Client : MonoBehaviour
         while (!reussi)
         {
             Debug.Log("Test du cooldown de spawn");
-            //Debug 1
             if (!Agent.isActiveAndEnabled)
             {
                 Debug.Log("Agent pas actif");
@@ -223,7 +263,6 @@ public class Client : MonoBehaviour
         {
             FileAttente.Instance.ClientReceptionFaite(false);
         }
-        Debug.Log("Reception faire. Patience devrait arrêter.");
         StopCoroutine(coroutinePatience);
     }
     /// <summary>
@@ -247,24 +286,14 @@ public class Client : MonoBehaviour
             }
         }
     }
-
-    private void VerifierQuandRecevoir()
-    {
-        if (!Agent.hasPath || Agent.pathPending) //S'assurer que ce script ne se lance pas au début de partie
-            return;
-
-        if (FileAttente.Instance.GetPremierClientReception() == this)
-        {
-            if (Agent.remainingDistance <=0.5f)
-            {
-
-            }
-        }
-    }
-
+    /// <summary>
+    /// Méthode qui permet au client de comparer la nourriture commandée avec la nourriture choisie
+    /// </summary>
+    /// <param name="plat">Le type de plat reçu</param>
     public void RecevoirPlat(Plat plat)
     {
         if (plat == platChoisi) {
+            //Rendre le jeu un peu plus réaliste (client "mange rapidement" le plat
             StartCoroutine(DelaiReception());
         } else
         {
@@ -273,11 +302,21 @@ public class Client : MonoBehaviour
         }
         
     }
-
+    /// <summary>
+    /// Coroutine faisant attendre le client deux secondes à la réception une fois son plat reçu
+    /// Sert à simuler la digestion du client
+    /// </summary>
+    /// <returns>Attente de 2 secondes</returns>
     private IEnumerator DelaiReception()
     {
         yield return new WaitForSeconds(2);
         QuitterRestaurant(true);
+    }
+
+
+    private void OnDestroy()
+    {
+        onClientParti?.Invoke();
     }
     // Update is called once per frame
     void Update()

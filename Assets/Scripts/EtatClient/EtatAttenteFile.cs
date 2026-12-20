@@ -1,5 +1,8 @@
 using UnityEngine;
 
+/// <summary>
+/// Classe gérant l'état lorsque le client patiente en file.
+/// </summary>
 public class EtatAttenteFile : EtatClient
 {
     public override void OnEntrer(Client client)
@@ -9,7 +12,6 @@ public class EtatAttenteFile : EtatClient
     }
     public override EtatClient OnExecuter(Client client)
     {
-
         if (client.Agent.pathPending)
             return this;
         // Si le chemin n'est pas fait complètement et que l'on est encore loins de la destination, on se déplace

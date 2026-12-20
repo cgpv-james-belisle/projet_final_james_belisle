@@ -2,8 +2,11 @@ using System;
 using TMPro;
 using UnityEngine;
 using UnityEngine.Audio;
+using UnityEngine.SceneManagement;
 using UnityEngine.UI;
-
+/// <summary>
+/// Classe gérant la section volume des options
+/// </summary>
 public class ControlesVolume : MonoBehaviour
 {
     [SerializeField]
@@ -91,6 +94,16 @@ public class ControlesVolume : MonoBehaviour
         float volumeDB = Mathf.Lerp(minVolumeDecibel, maxVolumeDecibel, pourcentageLog);
 
         return volumeDB;
+    }
+
+    private void OnDisable()
+    {
+        //S'assurer que si le joueur utilise le bouton X, le jeu puisse être jouable quand-même
+        if (SceneManager.GetActiveScene().name == "JeuPrincipal") //Le problème fait surface durant le jeu principal, pas pendant le menu.
+        {
+            ControleurJoueur.Instance.VerouillerSouris();
+            ControleurJeu.Instance.ContinuerJeu();
+        }
     }
 
     // Update is called once per frame

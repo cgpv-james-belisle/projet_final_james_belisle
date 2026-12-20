@@ -31,7 +31,6 @@ public class DonneesReception : MonoBehaviour
     /// <param name="plat">Le type de plat invoqué</param>
     public void SupprimerRepas(Plat plat)
     {
-        Debug.Log($"{stockNourriture[0]} {stockNourriture[1]} {stockNourriture[2]}");
         for (int i = 0; i < stockNourriture.Length; i++) {
             if (stockNourriture[i] != null && stockNourriture[i].GetPlat() == plat)
             {
@@ -49,7 +48,10 @@ public class DonneesReception : MonoBehaviour
         //Éviter les pertes de mémoire
         SectionStock.onInvoquer -= SupprimerRepas;
     }
-
+    /// <summary>
+    /// Méthode qui rend accessible le tableau stockant les nourriture à l'interface de réception
+    /// </summary>
+    /// <returns>Le tableau de stockage des repas commandés</returns>
     public Nourriture[] GetTabNourriture()
     {
         return stockNourriture;

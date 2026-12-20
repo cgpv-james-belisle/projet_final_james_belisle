@@ -1,7 +1,9 @@
 using System;
 using UnityEngine;
 using UnityEngine.UI;
-
+/// <summary>
+/// Classe gérant une section de repas dans la scrollview de l'interface de commande
+/// </summary>
 public class SectionRepas : MonoBehaviour
 {
     [SerializeField]
@@ -30,7 +32,9 @@ public class SectionRepas : MonoBehaviour
         boutonArgent.GetComponentInChildren<TMPro.TextMeshProUGUI>().text = $"{repasSection.prixArgent}";
         boutonBronze.GetComponentInChildren<TMPro.TextMeshProUGUI>().text = $"{repasSection.prixBronze}";
     }
-
+    /// <summary>
+    /// Bouton qui permet d'acheter le plat choisi avec la monnaie "Or"
+    /// </summary>
     public void AcheterAvecOr()
     {
         if (ControleurJeu.Instance.NbrOr >= repasSection.prixOr)
@@ -38,6 +42,9 @@ public class SectionRepas : MonoBehaviour
             achat?.Invoke(repasGameObject);
         }
     }
+    /// <summary>
+    /// Bouton qui permet d'acheter le plat choisi avec la monnaie "Argant"
+    /// </summary>
     public void AcheterAvecArgent()
     {
         if (ControleurJeu.Instance.NbrArgent >= repasSection.prixArgent)
@@ -45,17 +52,14 @@ public class SectionRepas : MonoBehaviour
             achat?.Invoke(repasGameObject);
         }
     }
+    /// <summary>
+    /// Bouton qui permet d'acheter le plat choisi avec la monnaie "Bronze"
+    /// </summary>
     public void AcheterAvecBronze()
     {
         if (ControleurJeu.Instance.NbrBronze >= repasSection.prixBronze)
         {
             achat?.Invoke(repasGameObject);
         }
-    }
-
-    // Update is called once per frame
-    void Update()
-    {
-        
     }
 }

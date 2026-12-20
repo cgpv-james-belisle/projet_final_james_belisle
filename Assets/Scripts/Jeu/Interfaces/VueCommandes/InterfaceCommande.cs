@@ -2,6 +2,9 @@ using System;
 using UnityEngine;
 using UnityEngine.UIElements;
 
+/// <summary>
+/// Classe gérant l'interface de commande dans son fonctionnement et son apparence
+/// </summary>
 public class InterfaceCommande : MonoBehaviour
 {
     [SerializeField]
@@ -37,7 +40,6 @@ public class InterfaceCommande : MonoBehaviour
     /// <param name="plat">Le plat acheté</param>
     public void AcheterPlat(Nourriture plat)
     {
-        Debug.Log("AcheterPlat appelé");
         //Si c'est le bon plat, on informe le joueur et laisse le contrôleur de file gérer le comportement du client
         if (plat.GetPlat() == FileAttente.Instance.GetPremierClientCommande().GetPlatChoisi())
         {

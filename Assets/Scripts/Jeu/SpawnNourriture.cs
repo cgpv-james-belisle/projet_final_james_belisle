@@ -10,14 +10,21 @@ public class SpawnNourriture : MonoBehaviour
     {
         audioSource = GetComponent<AudioSource>();
     }
-
+    /// <summary>
+    /// Méthode qui fait apparaître un plat au-dessus du spawner.
+    /// </summary>
+    /// <param name="plat">Le modèle du plat à faire apparaître</param>
     public void ApparaitrePlat(Nourriture plat)
     {
         audioSource.Play();
         Instantiate(plat, transform.position, Quaternion.identity, transform);
         StartCoroutine(DelaiDespawnNourriture(plat));
     }
-
+    /// <summary>
+    /// Méthode qui permet au joueur de voir la nourriture avant que le client la "mange"
+    /// </summary>
+    /// <param name="platEnlever">Le plat à supprimer</param>
+    /// <returns>Attente de 1 seconde</returns>
     private IEnumerator DelaiDespawnNourriture(Nourriture platEnlever)
     {
         yield return new WaitForSeconds(1);
@@ -29,11 +36,5 @@ public class SpawnNourriture : MonoBehaviour
                 Destroy(repas.gameObject);
             }
         }
-    }
-
-    // Update is called once per frame
-    void Update()
-    {
-        
     }
 }

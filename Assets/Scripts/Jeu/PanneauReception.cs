@@ -1,5 +1,7 @@
 using UnityEngine;
-
+/// <summary>
+/// Script adapté au panneau de réception provenant originalement du coffre de paiement
+/// </summary>
 public class PanneauReception : MonoBehaviour
 {
 
@@ -15,6 +17,9 @@ public class PanneauReception : MonoBehaviour
     private int layerJoueur;
 
     private QueryTriggerInteraction interaction;
+
+
+    private bool affiche;
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
@@ -22,10 +27,24 @@ public class PanneauReception : MonoBehaviour
         //Source pour simplifier la sélection de layers: https://docs.unity3d.com/2020.1/Documentation/ScriptReference/LayerMask.GetMask.html
         layerJoueur = LayerMask.GetMask("Joueur");
     }
-
+    /// <summary>
+    /// Méthode qui affiche l'interface de réception
+    /// </summary>
     private void AfficherInterfaceReception()
     {
-        interfaceReception.SetActive(true);
+        if (!affiche)
+        {
+            interfaceReception.SetActive(true);
+            affiche = true;
+        }
+        
+    }
+    /// <summary>
+    /// Méthode qui cache l'interface de réception
+    /// </summary>
+    private void CacherInterfaceReception()
+    {
+        interfaceReception.SetActive(false);
     }
 
     // Update is called once per frame
@@ -39,7 +58,16 @@ public class PanneauReception : MonoBehaviour
              transform.rotation,
              distanceDetection, layerJoueur, interaction))
         {
-            AfficherInterfaceReception();
+            if (!affiche)
+                AfficherInterfaceReception();
+        }
+        else
+        {
+            if (affiche)
+            {
+                CacherInterfaceReception();
+                affiche = false;
+            }
         }
     }
 }

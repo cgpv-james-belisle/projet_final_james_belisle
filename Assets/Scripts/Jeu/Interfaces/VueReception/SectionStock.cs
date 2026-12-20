@@ -1,9 +1,10 @@
 using System;
 using UnityEngine;
-
+/// <summary>
+/// Classe gérant une des sections stockant de la nourriture achetée sur l'interface de réception
+/// </summary>
 public class SectionStock : MonoBehaviour
 {
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
 
     public Plat NourritureStock { get; private set; }
     private InterfaceReception parent;
@@ -42,11 +43,5 @@ public class SectionStock : MonoBehaviour
             NourritureStock = null;
             texteNourriture.text = "Aucun plat ici.";
         }
-    }
-
-    // Update is called once per frame
-    void Update()
-    {
-        
     }
 }

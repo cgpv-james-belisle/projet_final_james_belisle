@@ -38,21 +38,18 @@ public class CoffrePaiement : MonoBehaviour
             affiche = true;
         }
     }
-
+    /// <summary>
+    /// Méthode qui cache l'interface de commande
+    /// </summary>
     private void CacherInterfaceCommande()
     {
         interfaceJeu.CacherCommande();
     }
-    private void OnDestroy()
-    {
 
-    }
-
-    // Update is called once per frame
     void Update()
     {
-        //Le layer du joueur est trouvé dans Start()
-       if (Physics.BoxCast(transform.position,
+        //Le layer du joueur est trouvé dans Start(). Source pour le boxcasting: https://docs.unity.com/en-us/engine/6000.6/script-reference/unityengine/physics/boxcast
+        if (Physics.BoxCast(transform.position,
             tailleBoiteCast / 2,
             transform.forward,
             out RaycastHit frappe,

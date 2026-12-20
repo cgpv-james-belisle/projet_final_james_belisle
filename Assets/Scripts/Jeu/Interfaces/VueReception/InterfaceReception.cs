@@ -25,12 +25,6 @@ public class InterfaceReception : MonoBehaviour
     private void OnEnable()
     {
         ControleurJoueur.Instance.DeverouillerSouris();
-        if (parent == null)
-            Debug.Log("Parent null");
-        if (stockage == null)
-            Debug.Log("stockage null");
-        if (parent.GetTabNourriture() == null)
-            Debug.Log("Tableau nourriture null");
         //Obtenir les données du parent et les assigner
         for (int i = 0; i < stockage.Length; i++)
         {
@@ -44,10 +38,6 @@ public class InterfaceReception : MonoBehaviour
     private void OnDisable()
     {
         ControleurJoueur.Instance.VerouillerSouris();
-    }
-    public void ChangerNourriture(Nourriture plat)
-    {
-        stockage = null;
     }
     /// <summary>
     /// Méthode qui se lance lorsque DonneesReception (le parent) a un nouveau plat ajouté.
@@ -66,10 +56,14 @@ public class InterfaceReception : MonoBehaviour
         }
         return false;
     }
-
+    /// <summary>
+    /// Méthode qui permet d'invoquer une nourriture en stock
+    /// </summary>
+    /// <param name="platChoisi">Le type de nourriture à invoquer</param>
     public void InvoquerNourriture(Plat platChoisi)
     {
         Nourriture nourritureAInvoquer = new Nourriture();
+        //Vérifier si on l'a en stock avant de le faire apparaître
         for (int i=0;i<objetsPlats.Length;i++)
         {
             //Choisir le bon plat
@@ -81,7 +75,6 @@ public class InterfaceReception : MonoBehaviour
                 return;
             }
         }
-        Debug.Log("Nourriture non trouvée!");
     }
 
     // Update is called once per frame
